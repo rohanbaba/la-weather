@@ -232,7 +232,7 @@ function ticks() {
   const n = pct(Date.now()); $('nowline').style.left = n + '%'; $('nowline').hidden = n < 0 || n > 100; bars(); rail();
 }
 const rainColor = r => r < .1 ? '#5ca8cd' : r < .3 ? '#34be6e' : r < .6 ? '#fadc32' : r < 1 ? '#ff9c20' : '#f03e28';
-function bars() { const k = $('bars'); k.textContent = ''; if (!near) return; near.time.forEach((s, i) => { const t = s * 1000, v = near.precipitation[i]; if (!v || t - 15 * MIN < t0 || t > t1 + MIN) return; const rate = v * 4, e = el('i'); e.style.left = `calc(${pct(t - 15 * MIN)}% + 1px)`; e.style.width = `calc(${pct(t) - pct(t - 15 * MIN)}% - 2px)`; e.style.height = cl(Math.sqrt(rate / 1.2) * 100, 8, 100) + '%'; e.style.background = rainColor(rate); k.append(e); }); }
+function bars() { const k = $('bars'); k.textContent = ''; if (!near) return; near.time.forEach((s, i) => { const t = s * 1000, v = near.precipitation[i]; if (!v || t <= Date.now() || t - 15 * MIN < t0 || t > t1 + MIN) return; const rate = v * 4, e = el('i'); e.style.left = `calc(${pct(t - 15 * MIN)}% + 1px)`; e.style.width = `calc(${pct(t) - pct(t - 15 * MIN)}% - 2px)`; e.style.height = cl(Math.sqrt(rate / 1.2) * 100, 8, 100) + '%'; e.style.background = rainColor(rate); k.append(e); }); }
 function legend() {
   const g = $('legend'), ir = mode === 'ir'; g.hidden = mode === 'geo'; g.textContent = ''; const i = el('i'), p = el('p');
   i.style.background = `linear-gradient(90deg,${(ir ? ['#555', '#ddd', '#00c8f0', '#0a2bb0', '#00e600', '#ffee00', '#ff8a00'] : RAIN.slice(1, 10).map(c => `rgb(${c.slice(1, 4)})`)).join()})`;
@@ -244,7 +244,7 @@ function hud() {
   if (c !== lastClock) {
     lastClock = c; $('clock').textContent = c; const now = Date.now(), fu = cur > now, d = Math.round(Math.abs(cur - now) / MIN / 5) * 5, s = d >= 60 ? `${Math.floor(d / 60)} h${d % 60 ? ' ' + d % 60 + ' min' : ''}` : d + ' min';
     $('kind').className = fu ? 'f' : ''; $('kind').textContent = d < 5 ? 'Now' : fu ? `Forecast, in ${s}` : `Measured, ${s} ago`; $('scrub').setAttribute('aria-valuetext', c);
-    const i = near ? near.time.findIndex(x => x * 1000 >= cur) : -1, r = i < 0 ? null : near.precipitation[i] * 4; $('here').textContent = r == null ? '' : r < .01 ? 'Dry at your spot' : `${r < .1 ? 'Light' : r < .3 ? 'Moderate' : r < 1 ? 'Heavy' : 'Very heavy'} rain at your spot`; values(); mark();
+    const i = near ? near.time.findIndex(x => x * 1000 >= cur) : -1, r = i < 0 ? null : near.precipitation[i] * 4; $('here').textContent = r == null || !fu ? '' : r < .01 ? 'Dry at your spot' : `${r < .1 ? 'Light' : r < .3 ? 'Moderate' : r < 1 ? 'Heavy' : 'Very heavy'} rain at your spot`; values(); mark();
   }
   const h = Math.floor(cur / HR); if (h !== lastHour) { lastHour = h; chips(); }
 }
@@ -289,7 +289,7 @@ function headline() {
   const away = t => { const d = Math.max(5, Math.round((t - 900 - now) / 300) * 5); return d < 60 ? `about ${d} minutes` : d < 90 ? 'about an hour' : `about ${Math.round(d / 30) / 2} hours`; };
   const total = a.reduce((s, x) => s + x[1], 0), peak = a.reduce((b, x) => x[1] > b[1] ? x : b, [0, 0]); let s;
   if (!a.some(wet)) s = 'Little or no rain for the next 6 hours'; else if (wet(a[0])) { const e = a.find((x, i) => !wet(x) && !(a[i + 1] && wet(a[i + 1]))); s = e ? `Raining, with a break in ${away(e[0])}` : 'Raining for the next 6 hours'; } else s = `Rain starts in ${away(a.find(wet)[0])}`;
-  $('headline').textContent = s; $('sub').textContent = total >= .05 ? `About ${total.toFixed(1)} inches by ${fHr(a[a.length - 1][0] * 1000)}, heaviest around ${fHr(peak[0] * 1000)}.` : '';
+  $('headline').textContent = s; $('sub').textContent = total >= .05 ? `About ${total.toFixed(1)} inches by ${fHr(a[a.length - 1][0] * 1000)}, heaviest around ${fHr(peak[0] * 1000)}.` : total > 0 ? `Only light amounts expected by ${fHr(a[a.length - 1][0] * 1000)}. Brief showers can arrive sooner.` : '';
 }
 function values() { const s = (i, k, f) => { const v = at(pt, k, cur); $(i).textContent = v == null ? '...' : f(v); }; s('vT', 'temperature_2m', v => Math.round(v) + '°F'); s('vG', 'wind_gusts_10m', v => Math.round(v) + ' mph'); s('vP', 'precipitation', v => v.toFixed(2) + ' in'); }
 function showAlerts(a) {
@@ -303,7 +303,7 @@ function glyph(s, dayTime) {
   const rain = /rain|shower|drizzle/i.test(s), storm = /thunder/i.test(s), clear = /sunny|clear/i.test(s), partly = /partly|mostly|chance|then/i.test(s);
   return `<svg viewBox="0 0 28 28" aria-hidden="true">${storm ? cloud + '<path d="M15 18l-4 6h3l-1 4 5-6h-3l1-4z" fill="var(--now)"/>' : rain ? (clear ? small : '') + cloud + drops : clear && !/partly/i.test(s) ? sun : clear || partly ? small + cloud : cloud}</svg>`;
 }
-function showDays(p) { $('nwsT').textContent = 'Official National Weather Service forecast, updated ' + fClock(new Date(p.updateTime)) + '.'; const b = $('days'); b.textContent = ''; p.periods.slice(0, 12).forEach(x => { const r = el('div', 'day'), g = el('span'), n = el('span', '', x.name); g.innerHTML = glyph(x.shortForecast + (/thunder/i.test(x.detailedForecast) ? ' thunder' : ''), x.isDaytime); const amt = (x.detailedForecast.match(/rainfall amounts (.*?) possible/i) || [])[1]; n.append(el('small', '', x.shortForecast + (amt ? '. Rain ' + amt : ''))); r.append(g, n, el('b', '', x.temperature + '°'), el('em', '', (x.probabilityOfPrecipitation.value ?? 0) + '%')); b.append(r); }); }
+function showDays(p) { $('nwsT').textContent = 'Official National Weather Service forecast, updated ' + fClock(new Date(p.updateTime)) + '.'; const b = $('days'); b.textContent = ''; p.periods.filter(x => Date.parse(x.endTime) - Date.now() > HR).slice(0, 12).forEach(x => { const r = el('div', 'day'), g = el('span'), n = el('span', '', x.name); g.innerHTML = glyph(x.shortForecast + (/thunder/i.test(x.detailedForecast) ? ' thunder' : ''), x.isDaytime); const amt = (x.detailedForecast.match(/rainfall amounts (.*?) possible/i) || [])[1]; n.append(el('small', '', x.shortForecast + (amt ? '. Rain ' + amt : ''))); r.append(g, n, el('b', '', x.temperature + '°'), el('em', '', (x.probabilityOfPrecipitation.value ?? 0) + '%')); b.append(r); }); }
 let CX = null;
 function drawChart() {
   const s = $('chart'); if (!models) return; const n = models.time.length, A = MODELS.map(m => { const v = models['precipitation_' + m[0]] || [], o = [0]; let c = 0; for (let i = 1; i < n; i++) { if (v[i] == null) break; c += v[i]; o.push(c); } return o; });
@@ -312,7 +312,7 @@ function drawChart() {
   [0, 24, 48].forEach(i => { if (i < n) h += `<text x="${X(i)}" y="191" text-anchor="${i ? i > 40 ? 'end' : 'middle' : 'start'}" font-size="11" fill="var(--dim)">${fDay(models.time[i] * 1000)}</text>`; });
   A.forEach((o, k) => h += `<polyline fill="none" stroke="${MODELS[k][2]}" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="${MODELS[k][3]}" points="${o.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`);
   s.innerHTML = h + '<line id="mk" y1="10" y2="172" stroke="var(--ink)" stroke-dasharray="3 3" visibility="hidden"/>'; CX = { A, X, n };
-  const full = A.filter(o => o.length >= n - 2).map(o => o[o.length - 1]); $('spread').textContent = full.length ? `Four forecast models expect ${Math.min(...full).toFixed(1)} to ${Math.max(...full).toFixed(1)} inches over the next 48 hours. The wider the gap, the less certain it is.` : '';
+  const full = A.filter(o => o.length >= n - 2).map(o => o[o.length - 1]); $('spread').textContent = full.length ? `${['', 'One forecast model expects', 'Two forecast models expect', 'Three forecast models expect', 'Four forecast models expect'][full.length]} ${Math.min(...full).toFixed(1)} to ${Math.max(...full).toFixed(1)} inches over the next 48 hours. The wider the gap, the less certain it is.` : '';
   s.setAttribute('aria-label', 'Rain totals over 48 hours in inches: ' + A.map((o, k) => MODELS[k][1] + ' ' + o[o.length - 1].toFixed(1)).join(', ')); key();
 }
 function key(i) { if (!CX) return; const k = $('key'); k.textContent = ''; CX.A.forEach((o, m) => { const d = el('span'), b = el('i'), j = i == null ? o.length - 1 : i; b.style.background = MODELS[m][2]; d.append(b, `${MODELS[m][1]} ${j < o.length ? o[j].toFixed(1) + ' in' : 'ended'}${i == null && o.length < CX.n - 2 ? ` (${o.length - 1} h)` : ''}`); k.append(d); }); }
@@ -352,7 +352,7 @@ setInterval(() => { if (document.visibilityState === 'visible') { refresh(true);
 
 let prev = performance.now();
 function loop(t) {
-  const dt = Math.min(.05, Math.max(0, (t - prev) / 1000)); prev = t; const was = cur;
+  const dt = Math.min(.25, Math.max(0, (t - prev) / 1000)); prev = t; const was = cur;
   if (playing && tracks.length) {
     if (hold > 0) { hold -= dt; if (hold < .35) fade = Math.max(0, hold / .35); if (hold <= 0) { cur = t0; fade = 0; } dirty = true; }
     else if (!waiting()) { if (fade < 1) fade = Math.min(1, fade + dt * 3); cur += dt * speed * 15 * MIN; if (cur >= t1) { cur = t1; hold = 1.6; } }
