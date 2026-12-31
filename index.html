@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LA Weather: live radar and forecast map</title>
+<meta name="description" content="Live rain radar, a smooth radar forecast, satellite clouds and official alerts for Los Angeles.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <div id="map"></div>
+  <canvas id="wind"></canvas>
+
+  <div id="layers">
+    <div class="seg" role="group" aria-label="Map layer">
+      <button data-m="radar" aria-pressed="true">Rain</button>
+      <button data-m="ir" aria-pressed="false">Clouds</button>
+      <button data-m="both" aria-pressed="false">Both</button>
+      <button data-m="geo" aria-pressed="false">Photo</button>
+    </div>
+    <details id="opts"><summary>Options</summary>
+      <div class="pop">
+        <label>City labels<select id="chipS"><option value="">Off</option><option value="t">Temperature</option><option value="g">Wind gusts</option><option value="p">Rain that hour</option></select></label>
+        <label>Map style<select id="themeS"><option value="dark">Dark</option><option value="light">Light</option><option value="sat">Satellite</option></select></label>
+        <label class="ck"><input type="checkbox" id="windB"> Show wind flow</label>
+      </div></details>
+  </div>
+  <div id="legend"></div>
+
+  <section id="dock" aria-label="Timeline">
+    <button id="play" aria-label="Pause"></button>
+    <div id="tl">
+      <div class="dr"><span id="clock">Loading</span><span id="kind"></span><span id="here"></span><span class="gap"></span>
+        <div class="seg small" id="range" role="group" aria-label="How far ahead"><button data-h="6" aria-pressed="true">6 hours</button><button data-h="15" aria-pressed="false">15 hours</button></div>
+        <button id="speed" class="quiet" aria-label="Playback speed">1x</button><button id="nowB" class="quiet">Now</button></div>
+      <div id="track"><div id="bars"></div><div id="rail"></div><div id="nowline"></div><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Map time"></div>
+      <div id="ticks"></div>
+    </div>
+  </section>
+  <div id="status" aria-live="polite"></div>
+  <div id="offline" hidden><h2>Live feeds can't load here</h2><p>This view blocks outside weather data. Open the page in a normal browser tab with internet on.</p><button id="retry">Try again</button></div>
+</main>
+
+<aside id="panel">
+  <form id="search"><input id="q" placeholder="Search a city" aria-label="Search a city" autocomplete="off"><button type="button" id="geo">Near me</button></form>
+  <div id="hits" aria-live="polite"></div>
+  <p id="place">Long Beach, California</p>
+  <h1 id="headline">Checking the next few hours</h1>
+  <p id="sub" class="dim"></p>
+  <div id="alertbar"></div>
+  <div class="trio"><div><b id="vT">...</b><span>Temperature</span></div><div><b id="vG">...</b><span>Wind gusts</span></div><div><b id="vP">...</b><span>Rain that hour</span></div></div>
+  <div class="seg tabs" role="tablist" aria-label="Forecast details"><button role="tab" id="t-days" aria-selected="true" aria-controls="p-days">This week</button><button role="tab" id="t-tot" aria-selected="false" aria-controls="p-tot">Rain totals</button><button role="tab" id="t-al" aria-selected="false" aria-controls="p-al">Alerts</button></div>
+  <section id="p-days" role="tabpanel" aria-labelledby="t-days"><div id="days" class="dim">Loading</div><p class="dim" id="nwsT"></p></section>
+  <section id="p-tot" role="tabpanel" aria-labelledby="t-tot" hidden><p id="spread" class="dim">Loading</p><svg id="chart" viewBox="0 0 344 200" role="img"></svg><div id="key"></div></section>
+  <section id="p-al" role="tabpanel" aria-labelledby="t-al" hidden><div id="alerts" class="dim">Loading</div></section>
+  <footer class="dim">Click the map to check another spot. Past radar is measured. Future radar is a computer forecast and can be off by miles or hours. For safety decisions, use <a href="https://www.weather.gov/lox/">weather.gov/lox</a>.</footer>
+</aside>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
