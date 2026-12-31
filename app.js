@@ -41,7 +41,7 @@ const workerSource = () => {
     if (cache.has(u)) return cache.get(u);
     const alt = u.replace('mesonet.agron.iastate.edu', 'iem.weather.im');
     for (const x of [u, alt, u, alt]) try {
-      const r = await fetch(x); if (r.status === 404) return null; if (!r.ok) throw 0;
+      const r = await fetch(x, { signal: AbortSignal.timeout(7000) }); if (r.status === 404) return null; if (!r.ok) throw 0;
       const b = await createImageBitmap(await r.blob());
       if (cache.size > 900) { const [k, o] = cache.entries().next().value; cache.delete(k); o.close(); }
       cache.set(u, b); return b;
@@ -97,7 +97,12 @@ const workerSource = () => {
     }
     postMessage({ flow: m.key, bw, bh, buf: out.buffer }, [out.buffer]);
   }
-  onmessage = e => { const m = e.data; if (m.drop) low.clear(); else if (m.a) flow(m); else frame(m); };
+  onmessage = async e => {
+    const m = e.data;
+    if (m.drop) m.drop.forEach(i => low.delete(i));
+    else if (m.warm) { for (const u of m.warm) await tile(u); }
+    else if (m.a) flow(m); else frame(m);
+  };
 };
 const worker = new Worker(URL.createObjectURL(new Blob([`(${workerSource})()`], { type: 'text/javascript' })));
 
@@ -141,13 +146,13 @@ if (gl) {
 const IEM = 'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/', RUN = 'data/gis/images/4326/hrrr/refd_0060.json';
 const gibs = (l, z, t) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${l}/default/${new Date(t).toISOString().slice(0, 19)}Z/GoogleMapsCompatible_Level${z}/{z}/{y}/{x}.png`;
 const stamp = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 12);
-let mode = 'radar', ahead = 6, tracks = [], cur = Date.now(), t0 = cur - 2 * HR, t1 = cur + 6 * HR, playing = !calm, speed = 1, build = 0, uid = 1, dirty = true, fade = 1, hold = 0, note = '';
+let mode = 'radar', ahead = 6, tracks = [], cur = Date.now(), t0 = cur - 2 * HR, t1 = cur + 6 * HR, playing = !calm, speed = 1, build = 0, uid = 1, dirty = true, fade = 1, hold = 0;
 const byId = new Map(), flows = new Map();
 
 function radarTimes(now, init, hours) {
   const a = [], last = Math.floor((now - 6 * MIN) / (5 * MIN)) * 5 * MIN;
   for (let t = last - 110 * MIN; t <= last; t += 10 * MIN) a.push({ t, url: IEM + `ridge::USCOMP-N0Q-${stamp(t)}/{z}/{x}/{y}.png` });
-  if (init) for (let m = Math.ceil((now - init) / MIN / 15) * 15; m <= 1080 && init + m * MIN <= now + hours * HR + 1; m += 15) a.push({ t: init + m * MIN, url: IEM + `hrrr::REFD-F${String(m).padStart(4, '0')}-0/{z}/{x}/{y}.png`, future: true });
+  if (init) for (let m = Math.ceil((now - init) / MIN / 15) * 15; m <= 1080 && init + m * MIN <= now + hours * HR + 1; m += 15) a.push({ t: init + m * MIN, url: IEM + `hrrr::REFD-F${String(m).padStart(4, '0')}-0/{z}/{x}/{y}.png?run=${init / MIN}`, future: true });
   return a;
 }
 const probe = u => new Promise(r => { const i = new Image; i.onload = () => r(true); i.onerror = () => r(false); i.src = u; });
@@ -156,47 +161,84 @@ async function satTimes(now, name, z) {
   for (; k < 14; k++, t -= 10 * MIN) if (await probe(gibs(name, z, t).replace('{z}', 6).replace('{y}', 25).replace('{x}', 10))) break;
   return k === 14 ? [] : Array.from({ length: 24 }, (_, i) => ({ t: t - (23 - i) * 10 * MIN, url: gibs(name, z, t - (23 - i) * 10 * MIN) }));
 }
-async function modelRun() {
-  for (const h of ['https://mesonet.agron.iastate.edu/', 'https://iem.weather.im/']) try { return Date.parse((await getJSON(h + RUN, 2)).model_init_utc); } catch (e) { }
-  return null;
+let runAsk = null;
+function modelRun() {
+  if (!runAsk || Date.now() - runAsk.at > 5 * MIN) runAsk = { at: Date.now(), p: Promise.any(['https://mesonet.agron.iastate.edu/', 'https://iem.weather.im/'].map(h => getJSON(h + RUN, 2))).then(j => Date.parse(j.model_init_utc)).catch(() => { runAsk = null; return null; }) };
+  return runAsk.p;
 }
-let sets = null;
-async function refresh(keep) {
-  const id = ++build, now = Date.now(); $('status').textContent = 'Finding the latest frames'; let s = [];
-  if (mode === 'radar') { const init = await modelRun(); s = [{ sat: false, op: .9, list: radarTimes(now, init, ahead) }]; note = init ? '' : 'Forecast radar is not answering. Showing past radar only.'; }
-  else if (mode === 'geo') { s = [{ sat: true, op: 1, max: 7, list: await satTimes(now, 'GOES-West_ABI_GeoColor', 7) }]; note = ''; }
-  else { s = [{ sat: true, op: mode === 'both' ? .62 : .85, max: 6, list: await satTimes(now, 'GOES-West_ABI_Band13_Clean_Infrared', 6) }]; if (mode === 'both') s.push({ sat: false, op: .92, list: radarTimes(now, null, 0) }); note = ''; }
-  if (id !== build) return;
-  sets = s.filter(x => x.list.length); if (!sets.length) { $('status').textContent = 'This layer is not answering right now. Try another one.'; return; }
-  t0 = Math.max(...sets.map(x => x.list[0].t)); t1 = Math.min(...sets.map(x => x.list[x.list.length - 1].t));
-  if (!keep || cur < t0 || cur > t1) cur = mode === 'radar' ? cl(now - 30 * MIN, t0, t1) : t0;
-  $('range').hidden = mode !== 'radar'; region(true); ticks(); legend();
+async function findSets(m, hours) {
+  const now = Date.now();
+  if (m === 'radar') { const init = await modelRun(); return { note: init ? '' : 'Forecast radar is not answering. Showing past radar only.', sets: [{ sat: false, op: .9, list: radarTimes(now, init, hours) }] }; }
+  if (m === 'geo') return { note: '', sets: [{ sat: true, op: 1, max: 7, list: await satTimes(now, 'GOES-West_ABI_GeoColor', 7) }] };
+  const s = [{ sat: true, op: m === 'both' ? .62 : .85, max: 6, list: await satTimes(now, 'GOES-West_ABI_Band13_Clean_Infrared', 6) }];
+  if (m === 'both') s.push({ sat: false, op: .92, list: radarTimes(now, null, 0) });
+  return { note: '', sets: s };
 }
-// Work out which tiles cover the view and queue every frame for them.
-function region(force) {
-  if (!sets || !gl) return;
-  const zt = s => cl(Math.ceil(map.getZoom()) - 2, 4, Math.min(7, s.max || 7)), sz = map.getSize();
-  const need = sets.map(s => { const z = zt(s), a = map.project(map.containerPointToLatLng([0, 0]), z), b = map.project(map.containerPointToLatLng(sz), z); return { z, a, b }; });
-  if (!force && tracks.length === sets.length && tracks.every((t, i) => t.z === need[i].z && need[i].a.x >= t.x * 256 && need[i].a.y >= t.y * 256 && need[i].b.x <= (t.x + t.cols) * 256 && need[i].b.y <= (t.y + t.rows) * 256)) return;
-  tracks.forEach(t => t.frames.forEach(f => { if (f.tex) gl.deleteTexture(f.tex); })); flows.forEach(f => f.tex && gl.deleteTexture(f.tex)); flows.clear(); byId.clear(); worker.postMessage({ drop: true });
-  tracks = sets.map((s, i) => {
-    const { z, a, b } = need[i], pad = .12, px = (b.x - a.x) * pad, py = (b.y - a.y) * pad, x = Math.floor((a.x - px) / 256), y = Math.floor((a.y - py) / 256), cols = Math.floor((b.x + px) / 256) - x + 1, rows = Math.floor((b.y + py) / 256) - y + 1;
-    const t = { z, x, y, cols, rows, sat: s.sat, op: s.op }; t.frames = s.list.map(f => ({ ...f, id: uid++, track: t })); t.frames.forEach(f => byId.set(f.id, f)); return t;
+
+/* A view is one layer with all its frames. Finished views stay in memory so switching back is instant. */
+const views = new Map(), NAMES = { radar: 'rain radar', ir: 'clouds', both: 'clouds and rain', geo: 'satellite photos' };
+let V = null, staged = null, warmed = false;
+const viewKey = () => mode === 'radar' ? 'radar' + ahead : mode;
+function bounds(s) { const z = cl(Math.ceil(map.getZoom()) - 2, 4, Math.min(7, s.max || 7)); return { z, a: map.project(map.containerPointToLatLng([0, 0]), z), b: map.project(map.containerPointToLatLng(map.getSize()), z) }; }
+const covers = v => v.tracks.every(t => { const n = bounds(t.set); return t.z === n.z && n.a.x >= t.x * 256 && n.a.y >= t.y * 256 && n.b.x <= (t.x + t.cols) * 256 && n.b.y <= (t.y + t.rows) * 256; });
+function makeView(key, found, made) {
+  const sets = found.sets.filter(x => x.list.length); if (!sets.length) return null;
+  const v = { key, found, made, note: found.note, t0: Math.max(...sets.map(x => x.list[0].t)), t1: Math.min(...sets.map(x => x.list[x.list.length - 1].t)) };
+  v.tracks = sets.map(set => {
+    const { z, a, b } = bounds(set), px = (b.x - a.x) * .12, py = (b.y - a.y) * .12, x = Math.floor((a.x - px) / 256), y = Math.floor((a.y - py) / 256), cols = Math.floor((b.x + px) / 256) - x + 1, rows = Math.floor((b.y + py) / 256) - y + 1;
+    const t = { z, x, y, cols, rows, sat: set.sat, op: set.op, set, view: v }; t.frames = set.list.map(f => ({ ...f, id: uid++, track: t })); t.frames.forEach(f => byId.set(f.id, f)); return t;
   });
-  const all = tracks.flatMap(t => t.frames), order = f => f.t >= cur - 16 * MIN ? f.t - cur : f.t - cur + 1e9; queue = all.sort((a, b) => order(a) - order(b)); total = queue.length; settled = 0; inflight = 0; pump(); dirty = true;
+  return v;
 }
-let queue = [], total = 0, settled = 0, inflight = 0;
-function pump() {
-  while (inflight < 5 && queue.length) { const f = queue.shift(), t = f.track, urls = []; inflight++; for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.cols; c++) urls.push(f.url.replace('{z}', t.z).replace('{x}', t.x + c).replace('{y}', t.y + r)); worker.postMessage({ id: f.id, urls, cols: t.cols, rows: t.rows, sat: t.sat }); }
+function freeView(v) {
+  if (!v) return; const ids = [];
+  v.tracks.forEach(t => t.frames.forEach((f, i) => { ids.push(f.id); byId.delete(f.id); if (f.tex) gl.deleteTexture(f.tex); if (f.sent && !f.tex && !f.dead) inflight--; }));
+  const gone = new Set(ids); flows.forEach((f, k) => { if (gone.has(+k.split('-')[0])) { if (f.tex) gl.deleteTexture(f.tex); flows.delete(k); } }); worker.postMessage({ drop: ids });
 }
+function activate(v, keep) {
+  const old = views.get(v.key); if (old && old !== v) freeView(old); views.set(v.key, v); V = v; tracks = v.tracks; t0 = v.t0; t1 = v.t1;
+  if (!keep || cur < t0 || cur > t1) cur = v.key.startsWith('radar') ? cl(Date.now() - 30 * MIN, t0, t1) : t0;
+  hold = 0; fade = 1; lastClock = ''; $('range').hidden = mode !== 'radar'; ticks(); legend(); enqueue(v); progress(); dirty = true;
+}
+async function refresh(silent, keep = silent) {
+  if (!gl) return; const id = ++build, key = viewKey(), have = views.get(key); staged = null;
+  if (!silent) { if (have && Date.now() - have.made < 12 * MIN && covers(have)) return activate(have, keep); tracks = []; V = null; dirty = true; progress(); legend(); }
+  const found = await findSets(mode, ahead); if (id !== build) return;
+  const v = makeView(key, found, Date.now());
+  if (!v) { if (!silent) { failed = true; progress(); } return; }
+  if (silent && V) { staged = v; enqueue(v); } else activate(v, keep);
+}
+function region() { if (!gl || !V || covers(V)) return; staged = null; const v = makeView(V.key, V.found, V.made); if (v) activate(v, true); }
+
+/* ---------- Loading ---------- */
+let queue = [], inflight = 0, failed = false;
+const framesOf = v => v.tracks.flatMap(t => t.frames), done = f => f.tex || f.dead;
+function enqueue(v) { const order = f => f.t >= cur - 16 * MIN ? f.t - cur : f.t - cur + 1e9; queue = framesOf(v).filter(f => !f.sent).sort((a, b) => order(a) - order(b)); pump(); }
+const urlsFor = (f, t) => { const u = []; for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.cols; c++) u.push(f.url.replace('{z}', t.z).replace('{x}', t.x + c).replace('{y}', t.y + r)); return u; };
+function pump() { while (inflight < 8 && queue.length) { const f = queue.shift(), t = f.track; f.sent = true; inflight++; worker.postMessage({ id: f.id, urls: urlsFor(f, t), cols: t.cols, rows: t.rows, sat: t.sat }); } }
 worker.onmessage = e => {
   const m = e.data;
-  if (m.flow) { const f = flows.get(m.flow); if (f) f.tex = texture(m.bw, m.bh, gl.RG16F, gl.RG, gl.FLOAT, new Float32Array(m.buf)); dirty = true; return; }
+  if (m.flow) { const f = flows.get(m.flow); if (f) f.tex = texture(m.bw, m.bh, gl.RG16F, gl.RG, gl.FLOAT, new Float32Array(m.buf)); dirty = true; progress(); return; }
   const f = byId.get(m.id); if (!f) return;
   if (m.dead) f.dead = true; else { f.tex = m.sat ? texture(m.W, m.H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(m.buf)) : texture(m.W, m.H, gl.R8, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(m.buf)); f.w = m.W; f.h = m.H; }
-  inflight--; settled++; pump(); link(f.track); rail(); dirty = true;
-  $('status').textContent = settled < total ? `Loading ${Math.round(settled / total * 100)}%` : note;
+  inflight--; pump(); link(f.track);
+  if (staged && f.track.view === staged && framesOf(staged).every(done)) { const v = staged; staged = null; if (framesOf(v).some(x => x.tex)) activate(v, true); }
+  if (f.track.view === V) { rail(); progress(); dirty = true; }
 };
+// The card covers the wait until playback can run. After that the timeline shows the rest filling in.
+let ready = false;
+function progress() {
+  const all = V ? framesOf(V) : [], n = all.filter(done).length, total = all.length, dead = total && all.every(f => f.dead), finished = total && n === total;
+  if (dead) failed = true; else if (V) failed = false;
+  ready = !!V && !dead && (finished || n >= Math.min(12, total)) && !waiting();
+  const card = $('loading'), what = NAMES[mode], pct = V ? Math.round(n / total * 100) : 0; card.hidden = ready && !failed; card.classList.toggle('bad', failed);
+  $('loadT').textContent = failed ? `The ${what} feed is not answering` : `Loading ${what}`; $('loadN').textContent = failed ? 'Try again in a minute, or pick another layer.' : V ? `${n} of ${total} frames` : 'Finding the latest images'; $('loadB').style.width = Math.max(4, pct) + '%'; $('loadR').hidden = !failed;
+  $('track').classList.toggle('busy', !finished && !failed); document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('busy', b.dataset.m === mode && !ready && !failed)); $('play').classList.toggle('busy', !ready && !failed);
+  $('status').textContent = ready && !finished ? `Playing while the rest loads, ${pct}%` : ready ? V.note : '';
+  if (finished && !warmed && mode === 'radar') { warmed = true; warm(); }
+}
+// Once rain is in, quietly fetch the cloud images so that layer opens fast too.
+async function warm() { const f = await findSets('ir', 0), v = f.sets[0]; if (!v.list.length) return; const { z, a, b } = bounds(v), px = (b.x - a.x) * .12, py = (b.y - a.y) * .12, x = Math.floor((a.x - px) / 256), y = Math.floor((a.y - py) / 256), t = { z, x, y, cols: Math.floor((b.x + px) / 256) - x + 1, rows: Math.floor((b.y + py) / 256) - y + 1 }; worker.postMessage({ warm: v.list.flatMap(i => urlsFor(i, t)) }); }
 // Ask for motion between neighbors once both have arrived.
 function link(t) {
   const g = t.frames.filter(f => !f.dead);
@@ -329,8 +371,8 @@ $('play').onclick = () => setPlay(!playing);
 $('scrub').oninput = e => { setPlay(false); cur = t0 + e.target.value / 1000 * (t1 - t0); };
 $('nowB').onclick = () => { setPlay(false); cur = cl(Date.now(), t0, t1); };
 $('speed').onclick = () => { speed = speed === 4 ? .5 : speed * 2; $('speed').textContent = speed + 'x'; };
-document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ahead = +b.dataset.h; press('[data-h]', b); refresh(true); });
-document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; press('[data-m]', b); refresh(); });
+document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ahead = +b.dataset.h; press('[data-h]', b); refresh(false, true); });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; press('[data-m]', b); failed = false; refresh(false); });
 $('chipS').onchange = chips; $('themeS').onchange = e => setTheme(e.target.value);
 $('windB').onchange = e => { windOn = e.target.checked; wx.clearRect(0, 0, wc.width, wc.height); if (windOn && !grid) loadWind(); };
 const TABS = ['t-days', 't-tot', 't-al'];
@@ -345,7 +387,8 @@ $('geo').onclick = () => { if (navigator.geolocation) navigator.geolocation.getC
 addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); } });
 addEventListener('resize', () => { sizeWind(); map.invalidateSize(); ticks(); });
 
-function start() { setTheme($('themeS').value); refresh(); setPlace(33.77, -118.19, 'Long Beach, California'); loadCity(); warnings(); setTimeout(() => { if (!baseOK) $('offline').hidden = false; }, 7000); }
+function start() { setTheme($('themeS').value); refresh(false); setPlace(33.77, -118.19, 'Long Beach, California'); loadCity(); warnings(); setTimeout(() => { if (!baseOK) $('offline').hidden = false; }, 7000); }
+$('loadR').onclick = () => { failed = false; runAsk = null; views.delete(viewKey()); refresh(false); };
 $('retry').onclick = () => { $('offline').hidden = true; start(); };
 sizeWind(); setPlay(playing); start(); if (!gl) $('status').textContent = 'This browser cannot draw the moving map (WebGL2 is off).';
 setInterval(() => { if (document.visibilityState === 'visible') { refresh(true); warnings(); loadCity(); setPlace(loc.lat, loc.lon, $('place').textContent, true); } }, 10 * MIN);
@@ -355,9 +398,9 @@ function loop(t) {
   const dt = Math.min(.25, Math.max(0, (t - prev) / 1000)); prev = t; const was = cur;
   if (playing && tracks.length) {
     if (hold > 0) { hold -= dt; if (hold < .35) fade = Math.max(0, hold / .35); if (hold <= 0) { cur = t0; fade = 0; } dirty = true; }
-    else if (!waiting()) { if (fade < 1) fade = Math.min(1, fade + dt * 3); cur += dt * speed * 15 * MIN; if (cur >= t1) { cur = t1; hold = 1.6; } }
+    else if (ready && !waiting()) { if (fade < 1) fade = Math.min(1, fade + dt * 3); cur += dt * speed * 15 * MIN; if (cur >= t1) { cur = t1; hold = 1.6; } }
   }
   if (cur !== was || dirty) { dirty = false; draw(); }
-  if (tracks.length) hud(); if (!calm || playing) wind(dt); requestAnimationFrame(loop);
+  if (V) hud(); if (!calm || playing) wind(dt); requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
