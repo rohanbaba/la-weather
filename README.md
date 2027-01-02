@@ -6,7 +6,7 @@
 
 **Open it: <https://rohanbaba.github.io/rimjhim/>**
 
-A live rain map that starts in Los Angeles and works across the mainland US. It plays the last 2 hours of measured radar, then runs straight into a radar forecast for the next 6 or 15 hours, with smooth motion between frames.
+A live rain map for anywhere in the world. It plays the last 2 hours of measured radar, then runs straight into a rain forecast for the next 6 or 15 hours, with smooth motion between frames. In English, Hindi and Hinglish.
 
 ![The map showing forecast rain over Southern California, with a timeline and a local forecast panel](screenshot.png)
 
@@ -15,15 +15,20 @@ No account, API key, build step or server is needed.
 ## What it does
 
 - **Rain:** measured radar, then forecast radar, on one timeline.
-- **Clouds and Photo:** infrared and true color satellite views of the past 4 hours, plus a combined clouds and rain view.
+- **Clouds and Photo:** satellite views of the past few hours, plus a combined clouds and rain view.
 - **Your location:** if you allow it, the map opens where you are. Otherwise it opens in Los Angeles.
-- **Any US city:** search by city, city and state, or ZIP code, or click anywhere on the map.
+- **Any city:** search by city, city and state or country, or US ZIP code, or click anywhere on the map.
 - **My places:** save up to 12 places and see the temperature and next rain for each one at a glance.
 - **When it rains:** the headline says when rain starts or stops, and the bars above the timeline show how hard it will rain in 15 minute steps.
-- **This week:** the official National Weather Service forecast.
+- **Best dry window:** the longest dry stretch left today, or tomorrow if it is evening.
+- **Chai alert:** when rain is within the hour, it tells you to put the chai on.
+- **Rain sound:** off until you turn it on. It gets louder as the rain at your spot gets heavier.
+- **Share:** a link that opens straight to the place you are looking at.
+- **Install:** add it to your home screen and it opens full screen like an app.
+- **This week:** the official National Weather Service forecast in the US, and a global model forecast elsewhere.
 - **Rain totals:** four forecast models compared over 48 hours, so you can see how much they disagree.
-- **Alerts:** active National Weather Service alerts, with warning areas drawn on the map.
-- **Options:** city labels for temperature, gusts or rain, a wind flow layer, and dark, light or satellite maps.
+- **Alerts (US):** active National Weather Service alerts, with warning areas drawn on the map.
+- **Options:** language, units, city labels for temperature, gusts or rain, a wind flow layer, and dark, light or satellite maps.
 
 While the page is open, alerts refresh every 2 minutes and everything else every 10.
 
@@ -55,28 +60,50 @@ Forecast radar comes as one image every 15 minutes. Fading from one to the next 
 
 The in-between frames are estimates for display. They add no new forecast information.
 
+## How the next 90 minutes are forecast
+
+Models can miss rain that is already falling. So for the first 90 minutes the page takes the newest measured radar, moves it along the path it followed over the last half hour, and hands over to the model step by step. If radar sees rain near your spot, the headline and bars use the same blend.
+
+Once the first version is playing, the page loads the same radar at twice the detail and swaps it in.
+
+Outside the US there is no free forecast radar, so later hours are drawn from forecast rain amounts at 117 points across your view. They show where and how much, not the shape of each storm.
+
+## What you get where
+
+| | Mainland US | Rest of the world |
+| --- | --- | --- |
+| Past rain | NOAA radar | RainViewer radar, where a country shares it |
+| Future rain | Radar plus HRRR forecast radar | Radar plus Open-Meteo rain grid |
+| Clouds | GOES | Meteosat (Europe, Africa, India), Himawari (East Asia, Australia), GOES (Americas) |
+| Photo | GOES | Meteosat for Europe and Africa, GOES for the Americas |
+| Week ahead | National Weather Service | Open-Meteo |
+| Alerts | National Weather Service | Link to the official source |
+
 ## Data sources
 
 | Data | Source |
 | --- | --- |
 | Measured radar and HRRR forecast radar | NOAA, served by the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/ogc/) |
-| GOES-West satellite | NOAA, served by [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) |
+| Measured radar outside the US | [Weather data by RainViewer](https://www.rainviewer.com/) |
+| GOES and Himawari satellites | NOAA and JMA, served by [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) |
 | Forecast and alerts | [National Weather Service API](https://www.weather.gov/documentation/services-web-api) |
-| Model comparison, 15 minute rain, wind and city search | [Open-Meteo](https://open-meteo.com/) |
+| Meteosat satellites | Contains modified EUMETSAT Meteosat data, from [EUMETView](https://view.eumetsat.int/). Only images at least an hour old |
+| World forecast, model comparison, 15 minute rain, wind and city search | [Open-Meteo](https://open-meteo.com/) |
 | Base maps | Esri |
 
-These services are free but have their own terms and usage limits. Check them before using this commercially or sending it a lot of traffic.
+These services are free but have their own terms and usage limits. Open-Meteo's free service is for non-commercial use and RainViewer's is for personal and small community projects, so check them before adding ads, charging, or sending a lot of traffic.
 
 ## Limits
 
 - Forecast radar is a computer simulation. Storms can be off by miles or hours.
 - Satellite views only show the past.
-- Forecast radar covers the mainland US only.
+- Forecast radar covers the mainland US only. Elsewhere, later hours are less detailed.
+- Radar coverage varies by country, and some places have none.
 - This is not an official warning source. For safety decisions, use [weather.gov](https://www.weather.gov/).
 
 ## Privacy
 
-There are no accounts, cookies or analytics in this app. Saved places stay in your browser. Your location is rounded to about a kilometer and sent only to the weather and map services listed above, so they can return your forecast and map.
+There are no accounts, cookies or analytics in this app. Saved places stay in your browser. Your location is rounded to about a kilometer and sent only to the weather and map services listed above, so they can return your forecast and map. If you share your live location, the link is rounded to about 10 kilometers.
 
 ## Files
 
@@ -86,7 +113,8 @@ There are no accounts, cookies or analytics in this app. Saved places stay in yo
 | `style.css` | Layout and themes |
 | `app.js` | Map, data loading, motion tracking and controls |
 | `logo.svg` | App logo |
-| `icon.png` | Home screen icon for phones |
+| `icon.png`, `icon-*.png` | Home screen icons |
+| `manifest.webmanifest`, `sw.js` | Install support. The service worker keeps a copy of the app, never weather data |
 | `share-storm.jpg` | Preview image for shared links |
 | `build.py` | Run after edits: refreshes file versions and bundles everything into one HTML file |
 | `vendor/leaflet` | [Leaflet](https://leafletjs.com/) 1.9.4, under its own BSD 2-Clause license |

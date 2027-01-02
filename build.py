@@ -17,6 +17,7 @@ for name in ("style.css", "app.js"):
 
 html = re.sub(r'<link rel="stylesheet" href="([^"?]+)[^"]*">', lambda m: f"<style>{read(m[1])}</style>", html)
 html = re.sub(r'<script src="([^"?]+)[^"]*"></script>', lambda m: f"<script>{read(m[1])}</script>", html)
+html = re.sub(r'<link rel="manifest"[^>]*>\n?', "", html)
 out = root / "dist" / "rimjhim.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
