@@ -219,17 +219,17 @@ if (gl) {
   uniform vec4 box; out vec2 uv; void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); uv=mix(box.xy,box.zw,p); gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1); }`));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
   precision highp float; precision highp sampler2D;
-  in vec2 uv; out vec4 o; uniform sampler2D A,B,F,P; uniform float k,op; uniform vec2 size; uniform bool sat, veil; uniform vec3 ink;
+  in vec2 uv; out vec4 o; uniform sampler2D A,B,F,P; uniform float k,op; uniform vec2 size; uniform bool sat, veil; uniform vec3 ink; uniform vec2 span;
   vec4 smoothTex(sampler2D t, vec2 c){ vec2 p=c*size-.5, f=fract(p); p-=f; vec2 q=1.-f, w0=q*q*q/6., w3=f*f*f/6., w1=2./3.-.5*f*f*(2.-f), w2=2./3.-.5*q*q*(2.-q);
     vec2 g0=w0+w1, g1=w2+w3, a=(p-.5+w1/g0)/size, b=(p+1.5+w3/g1)/size;
     return g0.y*(g0.x*texture(t,a)+g1.x*texture(t,vec2(b.x,a.y)))+g1.y*(g0.x*texture(t,vec2(a.x,b.y))+g1.x*texture(t,b)); }
   void main(){ if(any(lessThan(uv,vec2(0)))||any(greaterThan(uv,vec2(1)))) discard;
     vec2 f=texture(F,uv).rg; vec4 v=mix(smoothTex(A,uv-f*k),smoothTex(B,uv+f*(1.-k)),k);
     if(veil){ // Warm ground turns clear, clouds turn solid, and very cold storm tops keep their colors.
-      float hi=max(v.r,max(v.g,v.b)), c=smoothstep(.1,.28,hi-min(v.r,min(v.g,v.b))), a=mix(smoothstep(.2,.78,hi),.95,c)*v.a*op; o=vec4(mix(ink*(.72+.28*hi),v.rgb,c)*a,a); }
+      float hi=max(v.r,max(v.g,v.b)), c=smoothstep(.1,.28,hi-min(v.r,min(v.g,v.b))), a=mix(smoothstep(span.x,span.y,hi),.95,c)*v.a*op; o=vec4(mix(ink*(.72+.28*hi),v.rgb,c)*a,a); }
     else if(sat){ o=vec4(v.rgb*v.a,v.a)*op; } else { vec4 c=texture(P,vec2(v.r,.5)); o=vec4(c.rgb*c.a,c.a)*op; } }`));
   gl.linkProgram(prog); gl.useProgram(prog);
-  ['box', 'A', 'B', 'F', 'P', 'k', 'op', 'size', 'sat', 'veil', 'ink'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  ['box', 'A', 'B', 'F', 'P', 'k', 'op', 'size', 'sat', 'veil', 'ink', 'span'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   ['A', 'B', 'F', 'P'].forEach((n, i) => gl.uniform1i(U[n], i));
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 }
@@ -421,7 +421,7 @@ function draw() {
     const p = map.project(map.containerPointToLatLng([0, 0]), t.z), q = map.project(map.containerPointToLatLng(s), t.z), w = t.cols * 256, h = t.rows * 256;
     [a.tex, b.tex, fl, lut].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     gl.uniform4f(U.box, (p.x - t.x * 256) / w, (p.y - t.y * 256) / h, (q.x - t.x * 256) / w, (q.y - t.y * 256) / h);
-    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
 }
 map.on('zoomstart', () => glc.style.opacity = 0).on('zoomend', () => { glc.style.opacity = 1; region(); dirty = true; }).on('moveend', () => region()).on('move resize', () => dirty = true);
@@ -631,7 +631,7 @@ function tips(o) {
 function values() { const s = (i, k, f) => { const v = at(pt, k, cur); $(i).textContent = v == null ? '...' : f(v); }; s('vT', 'temperature_2m', v => fT(v) + (metric() ? 'C' : 'F')); s('vG', 'wind_gusts_10m', fW); s('vP', 'precipitation', v => fP(v));
   // Show the chance once the forecast, not the radar, is in charge.
   const c = at(pt, 'chance', cur), amt = at(pt, 'precipitation', cur), led = near && near !== raw, soon = Date.now() + (led ? 75 : 0) * MIN; if (c != null && cur > soon) { $('vP').textContent = pctOf(c) + '%'; $('vPl').textContent = amt > .004 ? tr('chanceAmt', { a: fP(amt) }) : tr('chance'); } else $('vPl').textContent = tr('rainHr'); }
-const pctOf = p => Math.round(p * 20) * 5;
+const pctOf = p => Math.min(95, Math.round(p * 20) * 5);
 function showAlerts(a) {
   const b = $('alerts'), top = $('alertbar'), rank = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }; b.textContent = top.textContent = ''; $('t-al').textContent = tr('alerts') + (a.length ? ` (${a.length})` : ''); if (!a.length) { b.textContent = tr('noAlerts'); return; }
   const ps = a.map(x => x.properties).sort((x, y) => (rank[x.severity] ?? 4) - (rank[y.severity] ?? 4)), until = p => { const e = p.ends || p.expires; return e ? ' ' + tr('until', { t: fAlert(new Date(e)) }) : ''; };
