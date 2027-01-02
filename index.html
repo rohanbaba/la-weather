@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Live rain radar and forecast for your city, anywhere. Free, no sign-up.">
 <meta name="twitter:image" content="https://rohanbaba.github.io/rimjhim/share-storm.jpg">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=f9fa1f1c">
+<link rel="stylesheet" href="style.css?v=bf056a4c">
 </head>
 <body>
 <main id="stage">
@@ -42,7 +42,7 @@
     </div>
     <details id="opts"><summary data-t="options">Options</summary>
       <div class="pop">
-        <label><span data-t="language">Language</span><select id="langS"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hg">Hinglish</option></select></label>
+        <label><span data-t="language">Language</span><select id="langS"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hg">Hinglish</option><option value="mr">मराठी</option></select></label>
         <label><span data-t="units">Units</span><select id="unitS"><option value="" data-t="auto">Match the place</option><option value="f">°F, inches</option><option value="c">°C, mm</option></select></label>
         <label><span data-t="labels">City labels</span><select id="chipS"><option value="" data-t="off">Off</option><option value="t" data-t="temp">Temperature</option><option value="g" data-t="gusts">Wind gusts</option><option value="p" data-t="rainHr">Rain that hour</option></select></label>
         <label><span data-t="style">Map style</span><select id="themeS"><option value="dark" data-t="dark">Dark</option><option value="light" data-t="lightM">Light</option><option value="sat" data-t="satM">Satellite</option></select></label>
@@ -69,16 +69,17 @@
 
 <aside id="panel">
   <div id="top"><div id="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="25 9 78 108" aria-hidden="true"><path d="M64 10C77.4 35.4 102.2 54.5 102.2 78.9A38.2 38.2 0 0 1 25.8 78.9C25.8 54.5 50.6 35.4 64 10Z" fill="#19a07f"/><path d="M64 30C74.1 49.2 92.8 63.6 92.8 82.0A28.8 28.8 0 0 1 35.2 82.0C35.2 63.6 53.9 49.2 64 30Z" fill="#7ccf5b"/><path d="M64 46C71.4 60.2 85.2 70.8 85.2 84.3A21.2 21.2 0 0 1 42.8 84.3C42.8 70.8 56.6 60.2 64 46Z" fill="#f5b93a"/><path d="M64 62C67 69 80 76 80 87A16 15 0 0 1 48 87C48 76 61 69 64 62Z" fill="#18a5c4"/><path d="M64 78C59 71 52.500 78 55 85C56.500 90 61 93 64 96C67 93 71.500 90 73 85C75.500 78 69 71 64 78Z" fill="#1c2466"/></svg><b>Rimjhim</b><span data-t="tagline">Tip Tip Barsa Pani</span></div>
-  <form id="search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><input id="q" placeholder="Search any city or ZIP" aria-label="Search any city or ZIP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"></form>
+  <form id="search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><input id="q" placeholder="Search city, ZIP or PIN code" aria-label="Search city, ZIP or PIN code" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"></form>
   <div id="hits" role="listbox" aria-label="Matching cities" aria-live="polite"></div>
   <section id="mine" aria-label="My places"><div class="mh"><h2 data-t="myPlaces">My places</h2><button id="edit">Edit</button></div><div id="cards"></div></section>
   </div><div id="info">
   <div id="head"><p id="place">Los Angeles, California</p><button id="save" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></svg><span>Save</span></button><div id="shareW"><button id="share" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12v7.500h14V12"/></svg><span data-t="share">Share</span></button><div id="shareM" hidden><a id="sWA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.200 18.800z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>WhatsApp</a><button id="sCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v11H9zM5 15V4h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Copy link</span></button><button id="sMore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg><span data-t="more2">More options</span></button></div></div></div>
   <h1 id="headline">Checking the next few hours</h1>
   <p id="sub" class="dim"></p>
-  <div id="tips"></div>
   <div id="alertbar"></div>
+  <div id="tips"></div>
   <div class="trio"><div><b id="vT">...</b><span data-t="temp">Temperature</span></div><div><b id="vG">...</b><span data-t="gusts">Wind gusts</span></div><div><b id="vP">...</b><span data-t="rainHr">Rain that hour</span></div></div>
+  <div class="trio" id="inRow" hidden><div><b id="iF">...</b><span data-t="feels">Feels like now</span></div><div><b id="iH">...</b><span data-t="humid">Humidity now</span></div><div><b id="iA">...</b><span data-t="air">Air, estimated</span></div></div>
   <div class="seg tabs" role="tablist" aria-label="Forecast details"><button role="tab" id="t-days" aria-selected="true" aria-controls="p-days" data-t="week">This week</button><button role="tab" id="t-tot" aria-selected="false" aria-controls="p-tot" data-t="totals">Rain totals</button><button role="tab" id="t-al" aria-selected="false" aria-controls="p-al">Alerts</button></div>
   <section id="p-days" role="tabpanel" aria-labelledby="t-days"><div id="days" class="dim">Loading</div><p class="dim" id="nwsT"></p></section>
   <section id="p-tot" role="tabpanel" aria-labelledby="t-tot" hidden><p id="spread" class="dim">Loading</p><svg id="chart" viewBox="0 0 344 200" role="img"></svg><div id="key"></div></section>
@@ -86,6 +87,6 @@
   <footer class="dim"><p data-t="foot1"></p><p data-t="foot2"></p></footer></div>
 </aside>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js?v=9d0dfc05"></script>
+<script src="app.js?v=80b46b19"></script>
 </body>
 </html>

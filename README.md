@@ -6,7 +6,7 @@
 
 **Open it: <https://rohanbaba.github.io/rimjhim/>**
 
-A live rain map for anywhere in the world. It plays the last 2 hours of measured radar, then runs straight into a rain forecast for the next 6 or 15 hours, with smooth motion between frames. In English, Hindi and Hinglish.
+A live rain map for anywhere in the world. It plays the last 2 hours of measured radar, then runs straight into a rain forecast for the next 6 or 15 hours, with smooth motion between frames. In English, Hindi, Marathi and Hinglish.
 
 ![The map showing rain moving through Northern California, with a timeline and a local forecast panel](screenshot.png)
 
@@ -17,7 +17,7 @@ No account, API key, build step or server is needed.
 - **Rain:** measured radar, then forecast radar, on one timeline.
 - **Clouds and Photo:** satellite views of the past few hours, plus a combined clouds and rain view.
 - **Your location:** if you allow it, the map opens where you are. Otherwise it opens in Los Angeles.
-- **Any city:** search by city, city and state or country, or US ZIP code, or click anywhere on the map.
+- **Any city:** search by city, city and state or country, US ZIP code or Indian PIN code, or click anywhere on the map.
 - **My places:** save up to 12 places and see the temperature and next rain for each one at a glance.
 - **When it rains:** the headline says when rain starts or stops, and the bars above the timeline show how hard it will rain in 15 minute steps.
 - **Best dry window:** the longest dry stretch left today, or tomorrow if it is evening.
@@ -72,6 +72,15 @@ Once the first version is playing, the page loads the same radar at twice the de
 
 Outside the US there is no free forecast radar, so later hours are drawn from forecast rain amounts at 117 points across your view. They show where and how much, not the shape of each storm.
 
+## Made for India too
+
+- Visitors whose device is set to Indian time start in Mumbai, unless they share their location.
+- Search by any of about 19,500 PIN codes.
+- Feels-like temperature, humidity and air quality on India's own AQI scale. Air quality is a model estimate for the wider area, not a reading from a nearby station.
+- Heat and thunderstorm lines when the forecast shows them.
+- Official warnings from SACHET, matched to your exact spot by each warning's outline. This needs the small copy job in `tools/india-alerts.mjs` to run on a schedule, because browsers can't read that feed directly. Without it, the app links to the official sites.
+- On slow or data-saving connections, the app skips the extra radar detail.
+
 ## What you get where
 
 | | Mainland US | Rest of the world |
@@ -81,7 +90,7 @@ Outside the US there is no free forecast radar, so later hours are drawn from fo
 | Clouds | GOES | Meteosat (Europe, Africa, India), Himawari (East Asia, Australia), GOES (Americas) |
 | Photo | GOES | Meteosat for Europe and Africa, GOES for the Americas |
 | Week ahead | National Weather Service | Open-Meteo |
-| Alerts | National Weather Service | Link to the official source |
+| Alerts | National Weather Service | SACHET in India when the copy job runs, otherwise a link to the official source |
 
 ## Data sources
 
@@ -93,6 +102,9 @@ Outside the US there is no free forecast radar, so later hours are drawn from fo
 | Forecast and alerts | [National Weather Service API](https://www.weather.gov/documentation/services-web-api) |
 | Meteosat satellites | Contains modified EUMETSAT Meteosat data, from [EUMETView](https://view.eumetsat.int/). Only images at least an hour old |
 | World forecast, model comparison, 15 minute rain, wind and city search | [Open-Meteo](https://open-meteo.com/) |
+| Air quality | CAMS, through [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) |
+| Warnings in India | [SACHET](https://sachet.ndma.gov.in/), National Disaster Management Authority |
+| PIN codes | India Post directory, through the MIT licensed [india-pincode](https://www.npmjs.com/package/india-pincode) package. Outliers were corrected against neighboring PINs |
 | Base maps | Esri |
 
 These services are free but have their own terms and usage limits. Open-Meteo's free service is for non-commercial use and RainViewer's is for personal and small community projects, so check them before adding ads, charging, or sending a lot of traffic.
@@ -120,5 +132,7 @@ There are no accounts, cookies or analytics in this app. Saved places stay in yo
 | `icon.png`, `icon-*.png` | Home screen icons |
 | `manifest.webmanifest`, `sw.js` | Install support. The service worker keeps a copy of the app, never weather data |
 | `share-storm.jpg` | Preview image for shared links |
+| `pins/` | PIN code locations, split by first digit |
+| `tools/india-alerts.mjs` | Copies India's official warnings into one file the app can read |
 | `build.py` | Run after edits: refreshes file versions and bundles everything into one HTML file |
 | `vendor/leaflet` | [Leaflet](https://leafletjs.com/) 1.9.4, under its own BSD 2-Clause license |
