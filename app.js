@@ -85,13 +85,13 @@ L.control.zoom({ position: 'topright' }).addTo(map);
 [['weather', 350], ['roads', 370], ['labels', 440]].forEach(([n, z]) => { const p = map.createPane(n); p.style.zIndex = z; p.style.pointerEvents = 'none'; });
 const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
 let bases = [], baseOK = false, dressed = '';
-// Photo mode sits on sharp ground imagery without road lines, whatever map style is chosen.
+// Photo mode is only the picture: no roads, borders, names or warning shapes, whatever map style is chosen.
 function setTheme(t, photo) {
   const k = t + !!photo; if (k === dressed) return; dressed = k; bases.forEach(b => b.remove());
   document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
   const [base, ref] = { dark: ['Canvas/World_Dark_Gray_Base', 'Canvas/World_Dark_Gray_Reference'], light: ['Canvas/World_Light_Gray_Base', 'Canvas/World_Light_Gray_Reference'], sat: ['World_Imagery', 'Reference/World_Boundaries_and_Places'] }[photo ? 'sat' : t];
   bases = [L.tileLayer(esri(base), {}), L.tileLayer(esri('Reference/World_Transportation'), { pane: 'roads', opacity: t === 'light' ? .45 : .3 }), L.tileLayer(esri(ref), { pane: 'labels' })];
-  if (photo) bases.splice(1, 1);
+  if (photo) bases.length = 1; map.getContainer().classList.toggle('pure', !!photo);
   bases[0].on('tileload', () => { baseOK = true; $('offline').hidden = true; });
   bases.forEach(b => b.addTo(map)); drawChart(); dirty = true;
 }
@@ -430,7 +430,7 @@ function draw() {
     const p = map.project(map.containerPointToLatLng([0, 0]), t.z), q = map.project(map.containerPointToLatLng(s), t.z), w = t.cols * 256, h = t.rows * 256;
     [a.tex, b.tex, fl, lut].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     gl.uniform4f(U.box, (p.x - t.x * 256) / w, (p.y - t.y * 256) / h, (q.x - t.x * 256) / w, (q.y - t.y * 256) / h);
-    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); { const e = mode === 'geo' ? sun(cur, middle().la, middle().lo) : 90; gl.uniform1f(U.close, cl((map.getZoom() - 6) / 1.5, 0, 1)); gl.uniform1f(U.dark, cl((4 - e) / 8, 0, 1)); } gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); { const e = mode === 'geo' ? sun(cur, middle().la, middle().lo) : 90; gl.uniform1f(U.close, cl((map.getZoom() - 8) / .5, 0, 1)); gl.uniform1f(U.dark, cl((4 - e) / 8, 0, 1)); } gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
 }
 map.on('zoomstart', () => glc.style.opacity = 0).on('zoomend', () => { glc.style.opacity = 1; region(); dirty = true; }).on('moveend', () => region()).on('move resize', () => dirty = true);
@@ -448,7 +448,7 @@ function ticks() {
 const rainColor = r => r < .1 ? '#5ca8cd' : r < .3 ? '#34be6e' : r < .6 ? '#fadc32' : r < 1 ? '#ff9c20' : '#f03e28';
 function bars() { const k = $('bars'); k.textContent = ''; if (!near) return; near.time.forEach((s, i) => { const t = s * 1000, v = near.precipitation[i]; if (!v || t <= Date.now() || t - 15 * MIN < t0 || t > t1 + MIN) return; const rate = v * 4, e = el('i'); e.style.left = `calc(${pct(t - 15 * MIN)}% + 1px)`; e.style.width = `calc(${pct(t) - pct(t - 15 * MIN)}% - 2px)`; e.style.height = cl(Math.sqrt(rate / 1.2) * 100, 8, 100) + '%'; e.style.background = rainColor(rate); k.append(e); }); }
 function legend() {
-  const g = $('legend'), ir = mode === 'ir'; g.textContent = ''; g.hidden = mode === 'geo' && map.getZoom() < 7.5; if (mode === 'geo') { g.append(el('span', '', tr('photoMix'))); return; } const i = el('i'), p = el('p');
+  const g = $('legend'), ir = mode === 'ir'; g.textContent = ''; g.hidden = mode === 'geo' && map.getZoom() < 8.5; if (mode === 'geo') { g.append(el('span', '', tr('photoMix'))); return; } const i = el('i'), p = el('p');
   i.style.background = `linear-gradient(90deg,${(ir ? METEO[side()] ? ['transparent', '#8d9aa3', '#fff'] : ['transparent', '#c9d1d6', '#fff', '#00c8f0', '#0a2bb0', '#00e600', '#ffee00', '#ff8a00'] : RAIN.slice(1, 10).map(c => `rgb(${c.slice(1, 4)})`)).join()})`;
   (ir ? [tr('lowC'), tr('highC')] : [tr('light'), tr('moderate'), tr('heavy')]).forEach(x => p.append(el('span', '', x))); g.append(i, p);
 }
