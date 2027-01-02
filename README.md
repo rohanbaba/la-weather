@@ -18,7 +18,7 @@ No account, API key, build step or server is needed.
 - **Clouds and Satellite:** satellite views of the past few hours. Clouds also runs forward 6 or 15 hours: the latest picture keeps moving along its recent path for about an hour, then fades into forecast cloud cover. Treat that part as a rough guide.
 - **Your location:** if you allow it, the map opens where you are. Otherwise it opens in Los Angeles.
 - **Any city:** search by city, city and state or country, or postal code (US, India, UK, Canada, Australia, Japan and most of Europe), or click anywhere on the map.
-- **My places:** save up to 12 places and see the temperature and next rain for each one at a glance.
+- **My places:** save up to 20 places and see the temperature and next rain for each one at a glance.
 - **When it rains:** the headline says when rain starts or stops, and the bars above the timeline show how hard it will rain in 15 minute steps.
 - **Best dry window:** the longest dry stretch left today, or tomorrow if it is evening.
 - **Chai alert:** when rain is within the hour, it tells you to put the chai on.

@@ -55,6 +55,7 @@ const WORDS = {
   wetUntil: ['Raining until about {t}', 'करीब {t} तक बारिश होगी', 'Kareeb {t} tak baarish hogi', 'साधारण {t} पर्यंत पाऊस राहील'], wetLong: ['Rain on and off through tomorrow', 'कल तक रुक-रुक कर बारिश', 'Kal tak ruk-ruk kar baarish', 'उद्यापर्यंत अधूनमधून पाऊस'],
   cNoH: ['No rain for {n} h', '{n} घंटे बारिश नहीं', '{n} ghante baarish nahi', '{n} तास पाऊस नाही'], cNo2: ['No rain for 2 days', '2 दिन बारिश नहीं', '2 din baarish nahi', '2 दिवस पाऊस नाही'],
   twoF: ['Use two fingers to move the map', 'नक्शा हिलाने के लिए दो उँगलियाँ लगाएँ', 'Map hilane ke liye do ungliyan lagayein', 'नकाशा हलवण्यासाठी दोन बोटे वापरा'], keep: ['Save {c} to my places', '{c} को मेरी जगहों में सेव करें', '{c} ko meri jagahon mein save karein', '{c} माझ्या ठिकाणांत सेव्ह करा'],
+  all: ['Show all {n}', 'सभी {n} देखें', 'Sabhi {n} dekhein', 'सर्व {n} पाहा'], less: ['Show less', 'कम दिखाएँ', 'Kam dikhayein', 'कमी दाखवा'],
   // India
   feels: ['Feels like now', 'अभी महसूस', 'Abhi mehsoos', 'आत्ता जाणवते'], humid: ['Humidity now', 'अभी नमी', 'Abhi nami', 'आत्ता आर्द्रता'], air: ['Air, estimated', 'हवा, अनुमान', 'Hawa, andaaza', 'हवा, अंदाजे'],
   aq0: ['Good', 'अच्छी', 'Achhi', 'चांगली'], aq1: ['Satisfactory', 'ठीक', 'Theek', 'समाधानकारक'], aq2: ['Moderate', 'मध्यम', 'Medium', 'मध्यम'], aq3: ['Poor', 'खराब', 'Kharab', 'खराब'], aq4: ['Very poor', 'बहुत खराब', 'Bahut kharab', 'अति खराब'], aq5: ['Severe', 'गंभीर', 'Gambhir', 'गंभीर'],
@@ -766,7 +767,7 @@ map.on('click', e => { if ($('opts').open) $('opts').open = false; else { touche
 /* ---------- My places ---------- */
 // People in India start in Mumbai instead of Los Angeles until they share their location or save a place.
 const inIndia = z => /Kolkata|Calcutta/.test(z), fromIndia = inIndia(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
-const LA = fromIndia ? { name: 'Mumbai, India', lat: 19.08, lon: 72.88, tz: 'Asia/Kolkata', us: false } : { name: 'Los Angeles, California', lat: 34.05, lon: -118.24, tz: 'America/Los_Angeles' }, STORE = 'rimjhim.places', MAX = 12;
+const LA = fromIndia ? { name: 'Mumbai, India', lat: 19.08, lon: 72.88, tz: 'Asia/Kolkata', us: false } : { name: 'Los Angeles, California', lat: 34.05, lon: -118.24, tz: 'America/Los_Angeles' }, STORE = 'rimjhim.places', MAX = 20, FEW = 4;
 let saved = [{ ...LA }], live = null, geo = 'idle', touched = false, editing = false; const info = new Map();
 try { const v = JSON.parse(localStorage.getItem(STORE)); if (Array.isArray(v)) saved = v.filter(p => p && typeof p.name === 'string' && isFinite(p.lat) && isFinite(p.lon)).slice(0, MAX); } catch (e) { }
 const store = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); return true; } catch (e) { return false; } };
@@ -778,17 +779,23 @@ function go(p) { touched = true; autoplay(); map.setView([p.lat, p.lon], Math.ma
 function brief(p) { const o = info.get(pkey(p)); if (!o) return ''; const d = o.mins; return o.kind === 'dry' ? o.turn === undefined || o.turn && o.turn - Date.now() < 6 * HR ? tr('cDry') : o.turn === null ? tr('cNo2') : tr('cNoH', { n: Math.floor((o.turn - Date.now()) / HR) }) : o.kind === 'wet' ? tr('cWet') : d < 60 ? tr('cMin', { n: d }) : tr('cHr', { n: Math.round(d / 60) }); }
 function card(p, label) {
   const c = el('div', 'card'), b = el('button', 'pick'), o = info.get(pkey(p)), n = el('span', 'nm'); if (p.live) n.innerHTML = PIN; n.append(label); b.append(n, el('b', '', o && o.temp != null && !editing ? fT(o.temp) : ''), el('small', o && o.kind !== 'dry' ? 'rain' : '', brief(p)));
-  if (same(p, active)) b.setAttribute('aria-current', 'true'); b.onclick = () => go(p); c.append(b);
+  if (same(p, active)) b.setAttribute('aria-current', 'true'); b.onclick = () => { allOpen = false; go(p); }; c.append(b);
   if (editing && !p.live) { const x = el('button', 'del', '\u00d7'); x.setAttribute('aria-label', tr('remove', { c: label })); x.onclick = () => { saved = saved.filter(q => q !== p); store(); if (!saved.length) editing = false; title(); }; c.append(x); }
   return c;
 }
+let allOpen = false, shownPlace = '';
+$('allP').onclick = () => { allOpen = !allOpen; drawPlaces(); };
 function drawPlaces() {
-  const k = $('cards'); k.textContent = '';
+  const k = $('cards'), sx = k.scrollLeft, sy = k.scrollTop; k.textContent = '';
   if (live) k.append(card(live, tr('myLoc')));
   else { const c = el('div', 'card'), b = el('button', 'pick ask'), n = el('span', 'nm'); n.innerHTML = PIN; n.append(tr('myLoc')); b.append(n, el('small', '', tr('geo_' + geo))); b.onclick = () => locate(true); c.append(b); k.append(c); }
   // The place being viewed gets a card of its own, which goes away unless it is saved.
   if (active && !active.live && active.name && !saved.some(q => same(q, active))) { const label = active.name.split(',')[0], c = card(active, label), x = el('button', 'add', '+'); c.classList.add('temp'); x.setAttribute('aria-label', tr('keep', { c: label })); x.title = tr('save'); x.onclick = () => $('save').click(); c.append(x); k.append(c); }
   saved.forEach(p => k.append(card(p, p.name.split(',')[0])));
+  // With many places, a computer shows the first few and a phone a row to swipe. "All" opens the full list.
+  const many = k.children.length > FEW, open = many && (allOpen || editing), now = k.querySelector('[aria-current]'), c = now && now.parentNode, b = $('allP'); k.classList.toggle('open', open); b.hidden = !many || editing; b.textContent = tr(open ? 'less' : 'all', { n: k.children.length }); b.setAttribute('aria-expanded', open);
+  k.scrollLeft = sx; k.scrollTop = open ? sy : 0;
+  if (c && !open && innerWidth > 900 && [...k.children].indexOf(c) >= FEW) k.insertBefore(c, k.children[1]); if (c && !open && innerWidth <= 900 && shownPlace !== pkey(active)) { shownPlace = pkey(active); k.scrollLeft = c.offsetLeft - k.offsetLeft - 60; }
   $('edit').hidden = !saved.length; $('edit').textContent = tr(editing ? 'done' : 'edit');
   const on = active && saved.some(p => same(p, { ...active, live: false })), s = $('save'); s.setAttribute('aria-pressed', !!on); s.title = s.lastChild.textContent = tr(on ? 'saved' : 'save'); s.hidden = !active;
   pins.clearLayers(); saved.filter(p => !same(p, { ...active, live: false })).forEach(p => L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'spot', iconSize: [12, 12] }), alt: p.name, title: p.name }).on('click', () => go(p)).addTo(pins));
