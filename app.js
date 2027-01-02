@@ -184,7 +184,7 @@ const workerSource = () => {
       for (let x = 0; x < w; x++) {
         const gx = (x * 2 + 1 - box[0]) / (box[2] - box[0]) * (nx - 1), i = Math.floor(gx), edge = Math.min(1, Math.max(0, 1 + Math.min(gx, nx - 1 - gx, gy, ny - 1 - gy) * 1.5)); if (!edge) continue;
         const bx = B(gx - i); let s = 0; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) s += by[b] * bx[a] * g(i + a - 1, j + b - 1);
-        if (sky) { const c = 255 * (sky[0] * .9 + (sky[1] - sky[0] * .9) * .92 * Math.max(0, s) ** 1.35), al = 255 * edge; for (const o of [y * 2 * W + x * 2, y * 2 * W + x * 2 + 1, (y * 2 + 1) * W + x * 2, (y * 2 + 1) * W + x * 2 + 1]) { out[o * 4] = out[o * 4 + 1] = out[o * 4 + 2] = c; out[o * 4 + 3] = al; } continue; }
+        if (sky) { const c = 255 * (sky[0] * .9 + (sky[1] - sky[0] * .9) * .76 * Math.max(0, s) ** 1.35), al = 255 * edge; for (const o of [y * 2 * W + x * 2, y * 2 * W + x * 2 + 1, (y * 2 + 1) * W + x * 2, (y * 2 + 1) * W + x * 2 + 1]) { out[o * 4] = out[o * 4 + 1] = out[o * 4 + 2] = c; out[o * 4 + 3] = al; } continue; }
         const q = Math.min(255, Math.max(0, s * 3.6 * edge)); lo[y * w + x] = q; const o = y * 2 * W + x * 2; out[o] = out[o + 1] = out[o + W] = out[o + W + 1] = q;
       }
     }
