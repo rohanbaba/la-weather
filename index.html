@@ -26,11 +26,11 @@
 <meta name="twitter:description" content="Live rain radar and forecast for your city, anywhere. Free, no sign-up.">
 <meta name="twitter:image" content="https://rohanbaba.github.io/rimjhim/share-storm.jpg">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=bf056a4c">
+<link rel="stylesheet" href="style.css?v=8c46fe6b">
 </head>
 <body>
 <main id="stage">
-  <div id="map"></div>
+  <div id="map"></div><div id="hint" aria-hidden="true"></div>
   <canvas id="wind"></canvas>
 
   <div id="layers">
@@ -69,7 +69,7 @@
 
 <aside id="panel">
   <div id="top"><div id="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="25 9 78 108" aria-hidden="true"><path d="M64 10C77.4 35.4 102.2 54.5 102.2 78.9A38.2 38.2 0 0 1 25.8 78.9C25.8 54.5 50.6 35.4 64 10Z" fill="#19a07f"/><path d="M64 30C74.1 49.2 92.8 63.6 92.8 82.0A28.8 28.8 0 0 1 35.2 82.0C35.2 63.6 53.9 49.2 64 30Z" fill="#7ccf5b"/><path d="M64 46C71.4 60.2 85.2 70.8 85.2 84.3A21.2 21.2 0 0 1 42.8 84.3C42.8 70.8 56.6 60.2 64 46Z" fill="#f5b93a"/><path d="M64 62C67 69 80 76 80 87A16 15 0 0 1 48 87C48 76 61 69 64 62Z" fill="#18a5c4"/><path d="M64 78C59 71 52.500 78 55 85C56.500 90 61 93 64 96C67 93 71.500 90 73 85C75.500 78 69 71 64 78Z" fill="#1c2466"/></svg><b>Rimjhim</b><span data-t="tagline">Tip Tip Barsa Pani</span></div>
-  <form id="search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><input id="q" placeholder="Search city, ZIP or PIN code" aria-label="Search city, ZIP or PIN code" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"></form>
+  <form id="search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><input id="q" placeholder="Search city or postal code" aria-label="Search city or postal code" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"></form>
   <div id="hits" role="listbox" aria-label="Matching cities" aria-live="polite"></div>
   <section id="mine" aria-label="My places"><div class="mh"><h2 data-t="myPlaces">My places</h2><button id="edit">Edit</button></div><div id="cards"></div></section>
   </div><div id="info">
@@ -87,6 +87,6 @@
   <footer class="dim"><p data-t="foot1"></p><p data-t="foot2"></p></footer></div>
 </aside>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js?v=12302564"></script>
+<script src="app.js?v=a0870343"></script>
 </body>
 </html>

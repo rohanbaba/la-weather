@@ -17,7 +17,7 @@ No account, API key, build step or server is needed.
 - **Rain:** measured radar, then forecast radar, on one timeline.
 - **Clouds and Photo:** satellite views of the past few hours, plus a combined clouds and rain view.
 - **Your location:** if you allow it, the map opens where you are. Otherwise it opens in Los Angeles.
-- **Any city:** search by city, city and state or country, US ZIP code or Indian PIN code, or click anywhere on the map.
+- **Any city:** search by city, city and state or country, or postal code (US, India, UK, Canada, Australia, Japan and most of Europe), or click anywhere on the map.
 - **My places:** save up to 12 places and see the temperature and next rain for each one at a glance.
 - **When it rains:** the headline says when rain starts or stops, and the bars above the timeline show how hard it will rain in 15 minute steps.
 - **Best dry window:** the longest dry stretch left today, or tomorrow if it is evening.
@@ -85,6 +85,10 @@ Once the first version is playing, the page loads the same radar at twice the de
 
 Outside the US there is no free forecast radar, so later hours are drawn from forecast rain amounts at 117 points across your view. They show where and how much, not the shape of each storm.
 
+## On a phone
+
+One finger scrolls the page and two fingers move the map, so the map never traps you. The pin moves with a tap.
+
 ## Made for India too
 
 - Visitors whose device is set to Indian time start in Mumbai, unless they share their location.
@@ -118,6 +122,7 @@ Outside the US there is no free forecast radar, so later hours are drawn from fo
 | Air quality | CAMS, through [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) |
 | Warnings in India | [SACHET](https://sachet.ndma.gov.in/), National Disaster Management Authority |
 | PIN codes | India Post directory, through the MIT licensed [india-pincode](https://www.npmjs.com/package/india-pincode) package. Outliers were corrected against neighboring PINs |
+| Postal codes outside the US and India | [postcodes.io](https://postcodes.io/) for the UK, [Zippopotam](https://api.zippopotam.us/) for others |
 | Base maps | Esri |
 
 These services are free but have their own terms and usage limits. Open-Meteo's free service is for non-commercial use and RainViewer's is for personal and small community projects, so check them before adding ads, charging, or sending a lot of traffic.

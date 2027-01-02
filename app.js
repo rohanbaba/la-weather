@@ -39,7 +39,7 @@ const WORDS = {
   noteWorld: ['Future rain is less detailed outside the US', 'अमेरिका के बाहर आगे की बारिश कम बारीकी से दिखती है', 'US ke bahar aage ki baarish kam detail mein dikhti hai', 'अमेरिकेबाहेर पुढचा पाऊस कमी बारकाईने दिसतो'], noteHour: ['Satellite pictures here are about an hour old', 'यहाँ की सैटेलाइट तस्वीरें करीब एक घंटा पुरानी हैं', 'Yahan ki satellite images kareeb ek ghanta purani hain', 'इथली सॅटेलाइट चित्रे सुमारे एक तास जुनी आहेत'],
   noteNoFuture: ['Forecast radar is not answering. Showing past radar only.', 'आगे का रडार नहीं मिल रहा। सिर्फ़ पिछला रडार दिख रहा है।', 'Aage ka radar nahi mil raha. Sirf pichla radar dikh raha hai.', 'पुढचे रडार मिळत नाही. फक्त मागचे रडार दिसत आहे.'],
   windDown: ['Wind data is not answering right now.', 'हवा का डेटा अभी नहीं मिल रहा।', 'Hawa ka data abhi nahi mil raha.', 'वाऱ्याची माहिती सध्या मिळत नाही.'], shortDown: ['The short-range forecast is not answering', 'पूर्वानुमान अभी नहीं मिल रहा', 'Forecast abhi nahi mil raha', 'अंदाज सध्या मिळत नाही'], modelsDown: ['The model comparison is not answering.', 'मॉडल की तुलना अभी नहीं मिल रही।', 'Model comparison abhi nahi mil raha.', 'मॉडेलची तुलना सध्या मिळत नाही.'], alertsDown: ['Alerts did not load. Check weather.gov directly.', 'चेतावनी लोड नहीं हुई। सीधे weather.gov देखें।', 'Alerts load nahi hue. Seedhe weather.gov dekhein.', 'इशारे लोड झाले नाहीत. थेट weather.gov पाहा.'], daysDown: ['The forecast did not load. Try again in a minute.', 'पूर्वानुमान लोड नहीं हुआ। एक मिनट बाद फिर कोशिश करें।', 'Forecast load nahi hua. Ek minute baad phir try karein.', 'अंदाज लोड झाला नाही. एका मिनिटाने पुन्हा प्रयत्न करा.'],
-  search: ['Search city, ZIP or PIN code', 'शहर या पिन कोड खोजें', 'Shehar ya PIN code khojein', 'शहर किंवा पिन कोड शोधा'], noMatch: ['No city matches that. Try another spelling.', 'ऐसा कोई शहर नहीं मिला। दूसरी स्पेलिंग आज़माएँ।', 'Aisa koi shehar nahi mila. Doosri spelling try karein.', 'असे शहर सापडले नाही. वेगळे स्पेलिंग वापरून पाहा.'], searchDown: ['Search is not answering. Try again in a moment.', 'खोज अभी नहीं चल रही। थोड़ी देर में फिर कोशिश करें।', 'Search abhi nahi chal raha. Thodi der mein phir try karein.', 'शोध सध्या चालत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.'], typeCity: ['Type a city, ZIP or PIN code.', 'शहर का नाम या पिन कोड लिखें।', 'Shehar ka naam ya PIN code likhein.', 'शहराचे नाव किंवा पिन कोड लिहा.'], max: ['You can save up to {n} places. Remove one first.', 'आप {n} जगहें सेव कर सकते हैं। पहले एक हटाएँ।', 'Aap {n} jagahein save kar sakte hain. Pehle ek hatayein.', 'तुम्ही {n} ठिकाणे सेव्ह करू शकता. आधी एक काढा.'], noStore: ['This browser is not letting the app save places.', 'यह ब्राउज़र जगहें सेव नहीं करने दे रहा।', 'Yeh browser jagahein save nahi karne de raha.', 'हा ब्राउझर ठिकाणे सेव्ह करू देत नाही.'],
+  search: ['Search city or postal code', 'शहर या पिन कोड खोजें', 'Shehar ya PIN code khojein', 'शहर किंवा पिन कोड शोधा'], noMatch: ['No city matches that. Try another spelling.', 'ऐसा कोई शहर नहीं मिला। दूसरी स्पेलिंग आज़माएँ।', 'Aisa koi shehar nahi mila. Doosri spelling try karein.', 'असे शहर सापडले नाही. वेगळे स्पेलिंग वापरून पाहा.'], searchDown: ['Search is not answering. Try again in a moment.', 'खोज अभी नहीं चल रही। थोड़ी देर में फिर कोशिश करें।', 'Search abhi nahi chal raha. Thodi der mein phir try karein.', 'शोध सध्या चालत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.'], typeCity: ['Type a city or postal code.', 'शहर का नाम या पिन कोड लिखें।', 'Shehar ka naam ya PIN code likhein.', 'शहराचे नाव किंवा पिन कोड लिहा.'], max: ['You can save up to {n} places. Remove one first.', 'आप {n} जगहें सेव कर सकते हैं। पहले एक हटाएँ।', 'Aap {n} jagahein save kar sakte hain. Pehle ek hatayein.', 'तुम्ही {n} ठिकाणे सेव्ह करू शकता. आधी एक काढा.'], noStore: ['This browser is not letting the app save places.', 'यह ब्राउज़र जगहें सेव नहीं करने दे रहा।', 'Yeh browser jagahein save nahi karne de raha.', 'हा ब्राउझर ठिकाणे सेव्ह करू देत नाही.'],
   locBlocked: ['Location is blocked. Allow it from the icon next to the web address, or search for your city.', 'लोकेशन बंद है। वेब पते के पास वाले आइकन से चालू करें, या अपना शहर खोजें।', 'Location band hai. Web address ke paas wale icon se allow karein, ya apna shehar khojein.', 'लोकेशन बंद आहे. वेब पत्त्याजवळच्या आयकॉनमधून चालू करा, किंवा तुमचे शहर शोधा.'], locLost: ['Your location could not be found. Search for your city instead.', 'आपकी लोकेशन नहीं मिली। अपना शहर खोजें।', 'Aapki location nahi mili. Apna shehar khojein.', 'तुमचे लोकेशन सापडले नाही. तुमचे शहर शोधा.'],
   play: ['Play', 'चलाएँ', 'Play', 'चालू करा'], pause: ['Pause', 'रोकें', 'Pause', 'थांबवा'], soundOn: ['Turn on rain sound', 'बारिश की आवाज़ चालू करें', 'Baarish ki awaaz chalu karein', 'पावसाचा आवाज चालू करा'], soundOff: ['Turn off rain sound', 'बारिश की आवाज़ बंद करें', 'Baarish ki awaaz band karein', 'पावसाचा आवाज बंद करा'],
   noGL: ['The moving map needs graphics acceleration', 'नक्शे के लिए ग्राफिक्स एक्सेलरेशन चाहिए', 'Map ke liye graphics acceleration chahiye', 'नकाशासाठी ग्राफिक्स ॲक्सेलरेशन हवे'], noGL2: ['Turn it on in your browser settings, or try another browser. The forecast still works.', 'इसे ब्राउज़र सेटिंग में चालू करें, या दूसरा ब्राउज़र आज़माएँ। पूर्वानुमान फिर भी चलेगा।', 'Ise browser settings mein on karein, ya doosra browser try karein. Forecast phir bhi chalega.', 'ब्राउझर सेटिंगमध्ये ते चालू करा, किंवा दुसरा ब्राउझर वापरा. अंदाज तरीही चालेल.'],
@@ -47,8 +47,12 @@ const WORDS = {
   foot1: ['Click anywhere on the map to check that spot. Past radar is measured. Future rain is a computer forecast and can be off by miles or hours. For safety decisions, follow your official weather service.', 'किसी भी जगह का हाल देखने के लिए नक्शे पर क्लिक करें। पिछला रडार असली नाप है। आगे की बारिश कंप्यूटर का अनुमान है, जो गलत भी हो सकता है। सुरक्षा के फैसलों के लिए सरकारी मौसम सेवा की सुनें।', 'Kisi bhi jagah ka haal dekhne ke liye map par click karein. Pichla radar asli hai. Aage ki baarish computer ka andaaza hai, jo galat bhi ho sakta hai. Safety ke faislon ke liye sarkari mausam seva ki sunein.', 'कोणत्याही जागेची माहिती पाहण्यासाठी नकाशावर क्लिक करा. मागचे रडार प्रत्यक्ष मोजलेले आहे. पुढचा पाऊस हा संगणकाचा अंदाज आहे आणि तो चुकू शकतो. सुरक्षेच्या निर्णयांसाठी सरकारी हवामान सेवेचे ऐका.'],
   foot2: ['Your places are saved only in this browser. Your location is rounded to about a kilometer and sent only to the weather and map services.', 'आपकी जगहें सिर्फ़ इसी ब्राउज़र में सेव होती हैं। आपकी लोकेशन करीब एक किलोमीटर तक गोल करके सिर्फ़ मौसम और नक्शे की सेवाओं को भेजी जाती है।', 'Aapki jagahein sirf isi browser mein save hoti hain. Aapki location kareeb ek kilometer tak round karke sirf weather aur map services ko bheji jaati hai.', 'तुमची ठिकाणे फक्त याच ब्राउझरमध्ये सेव्ह होतात. तुमचे लोकेशन सुमारे एक किलोमीटरपर्यंत गोल करून फक्त हवामान आणि नकाशा सेवांना पाठवले जाते.'],
   'w_Sunny': ['Sunny', 'धूप', 'Dhoop', 'ऊन'], 'w_Mostly sunny': ['Mostly sunny', 'ज़्यादातर धूप', 'Zyadatar dhoop', 'बहुतेक ऊन'], 'w_Partly cloudy': ['Partly cloudy', 'थोड़े बादल', 'Thode baadal', 'थोडे ढग'], 'w_Cloudy': ['Cloudy', 'बादल', 'Baadal', 'ढगाळ'], 'w_Fog': ['Fog', 'कोहरा', 'Kohra', 'धुके'], 'w_Drizzle': ['Drizzle', 'फुहार', 'Phuhaar', 'रिमझिम'], 'w_Rain': ['Rain', 'बारिश', 'Baarish', 'पाऊस'], 'w_Snow': ['Snow', 'बर्फबारी', 'Barfbaari', 'बर्फवृष्टी'], 'w_Rain showers': ['Rain showers', 'बौछारें', 'Bauchhaarein', 'पावसाच्या सरी'], 'w_Snow showers': ['Snow showers', 'बर्फ की बौछारें', 'Barf ki bauchhaarein', 'बर्फाच्या सरी'], 'w_Thunderstorms': ['Thunderstorms', 'गरज के साथ बारिश', 'Garaj ke saath baarish', 'मेघगर्जनेसह पाऊस'],
-  chance: ['Chance of rain', 'बारिश की संभावना', 'Baarish ka chance', 'पावसाची शक्यता'], chanceAmt: ['Rain chance, {a}', 'संभावना, {a}', 'Chance, {a}', 'शक्यता, {a}'], subChance: ['Chance peaks at {p}%.', 'सबसे ज़्यादा संभावना {p}%।', 'Sabse zyada chance {p}%.', 'सर्वाधिक शक्यता {p}%.'], subSmall: ['Small chance of a shower, up to {p}%.', 'हल्की फुहार की थोड़ी संभावना, {p}% तक।', 'Halki phuhaar ka thoda chance, {p}% tak.', 'हलक्या सरीची थोडी शक्यता, {p}% पर्यंत.'],
-  noteDay: ['Latest daylight pictures', 'दिन की सबसे ताज़ा तस्वीरें', 'Din ki sabse taaza images', 'दिवसातील ताजी चित्रे'],
+  chance: ['Chance of rain', 'बारिश की संभावना', 'Baarish ka chance', 'पावसाची शक्यता'], chanceAmt: ['Rain chance, {a}', 'संभावना, {a}', 'Chance, {a}', 'शक्यता, {a}'], subChance: ['Chance peaks at {p}%.', 'सबसे ज़्यादा संभावना {p}%।', 'Sabse zyada chance {p}%.', 'सर्वाधिक शक्यता {p}%.'], subSmall: ['Small chance of a shower in the next few hours, up to {p}%.', 'अगले कुछ घंटों में हल्की फुहार की थोड़ी संभावना, {p}% तक।', 'Agle kuch ghanton mein halki phuhaar ka thoda chance, {p}% tak.', 'पुढच्या काही तासांत हलक्या सरीची थोडी शक्यता, {p}% पर्यंत.'],
+  noteDay: ['Dark there now. Showing the last daylight', 'वहाँ अभी अंधेरा है। दिन की आखिरी तस्वीरें', 'Wahan abhi andhera hai. Din ki aakhri images', 'तिथे आत्ता अंधार आहे. दिवसाची शेवटची चित्रे'],
+  dryUntilT: ['No rain until about {t}', '{t} तक बारिश नहीं', '{t} tak baarish nahi', '{t} पर्यंत पाऊस नाही'], tmrw: ['{t} tomorrow', 'कल {t}', 'kal {t}', 'उद्या {t}'], dry2: ['No rain expected today or tomorrow', 'आज और कल बारिश के आसार नहीं', 'Aaj aur kal baarish ke aasaar nahi', 'आज आणि उद्या पावसाची शक्यता नाही'],
+  wetUntil: ['Raining until about {t}', 'करीब {t} तक बारिश होगी', 'Kareeb {t} tak baarish hogi', 'साधारण {t} पर्यंत पाऊस राहील'], wetLong: ['Rain on and off through tomorrow', 'कल तक रुक-रुक कर बारिश', 'Kal tak ruk-ruk kar baarish', 'उद्यापर्यंत अधूनमधून पाऊस'],
+  cNoH: ['No rain for {n} h', '{n} घंटे बारिश नहीं', '{n} ghante baarish nahi', '{n} तास पाऊस नाही'], cNo2: ['No rain for 2 days', '2 दिन बारिश नहीं', '2 din baarish nahi', '2 दिवस पाऊस नाही'],
+  twoF: ['Use two fingers to move the map', 'नक्शा हिलाने के लिए दो उँगलियाँ लगाएँ', 'Map hilane ke liye do ungliyan lagayein', 'नकाशा हलवण्यासाठी दोन बोटे वापरा'], keep: ['Save {c} to my places', '{c} को मेरी जगहों में सेव करें', '{c} ko meri jagahon mein save karein', '{c} माझ्या ठिकाणांत सेव्ह करा'],
   // India
   feels: ['Feels like now', 'अभी महसूस', 'Abhi mehsoos', 'आत्ता जाणवते'], humid: ['Humidity now', 'अभी नमी', 'Abhi nami', 'आत्ता आर्द्रता'], air: ['Air, estimated', 'हवा, अनुमान', 'Hawa, andaaza', 'हवा, अंदाजे'],
   aq0: ['Good', 'अच्छी', 'Achhi', 'चांगली'], aq1: ['Satisfactory', 'ठीक', 'Theek', 'समाधानकारक'], aq2: ['Moderate', 'मध्यम', 'Medium', 'मध्यम'], aq3: ['Poor', 'खराब', 'Kharab', 'खराब'], aq4: ['Very poor', 'बहुत खराब', 'Bahut kharab', 'अति खराब'], aq5: ['Severe', 'गंभीर', 'Gambhir', 'गंभीर'],
@@ -527,13 +531,13 @@ function setPlace(p, quiet) {
   if (p.tz) setTZ(p.tz); if (p.us === undefined && !maybeUS(p.lat, p.lon)) setUS(p, false);
   if (!quiet) { $('headline').textContent = tr('checking'); $('sub').textContent = ''; $('alertbar').textContent = $('tips').textContent = ''; $('days').textContent = $('alerts').textContent = $('spread').textContent = tr('wait'); $('nwsT').textContent = $('key').textContent = $('chart').innerHTML = ''; CX = pt = raw = near = models = days = null; lastAlerts = null; bars(); title(); }
   const where = fitFor(loc.lat, loc.lon), many = getJSON(OM + ll + '&hourly=precipitation,temperature_2m&past_hours=5&forecast_hours=49&models=' + [...new Set([...(where === 'us' ? BLEND_US : BLEND), ...WARMTH, ...MODELS.map(m => m[0])])]).then(j => j.hourly);
-  getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=38').then(async j => {
+  getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=49').then(async j => {
     const h = await many.catch(() => null); if (!ok()) return; pt = j.hourly; let m15 = j.minutely_15;
     if (h) {
       const b = blend(h, where, 25.4), k = new Map(h.time.map((t, i) => [t, i])), avg = i => { const v = WARMTH.map(n => (h['temperature_2m_' + n] || [])[i]).filter(x => x != null); return v.length > 2 ? v.reduce((a, x) => a + x, 0) / v.length : null; };
       if (b.filter(Boolean).length > 20) { m15 = refine(m15, h.time, b, where); pt.chance = pt.time.map(t => (b[k.get(t)] || {}).p ?? null); pt.precipitation = pt.time.map((t, i) => b[k.get(t)] ? b[k.get(t)].mm / 25.4 : pt.precipitation[i]); pt.temperature_2m = pt.time.map((t, i) => avg(k.get(t)) ?? pt.temperature_2m[i]); }
     }
-    raw = near = m15; probeKey = ''; lastClock = ''; bars(); headline(); values(); if (V && framesOf(V).every(done)) checkSpot();
+    raw = near = m15; probeKey = ''; lastClock = ''; bars(); headline(); values(); const o = outlook(near); if (o && !p.live && !saved.some(q => same(q, p))) { info.set(pkey(p), { kind: o.kind, mins: o.mins, temp: at(pt, 'temperature_2m', Date.now()), turn: nextChange(pt.time, pt.precipitation, false) }); drawPlaces(); } if (V && framesOf(V).every(done)) checkSpot();
   }).catch(() => ok() && !quiet && ($('headline').textContent = tr('shortDown')));
   many.then(h => { if (ok()) { models = Object.fromEntries(Object.entries(h).map(([k, v]) => [k, v.slice(5)])); drawChart(); } }).catch(() => ok() && ($('spread').textContent = tr('modelsDown')));
   const world = () => { setUS(p, false); const had = !!p.tz; if (had) { loadIndia(id, quiet); loadAlerts(quiet); } if (!p.name || p.live) { const c = closest(p); if (c) { p.near = c; if (!p.live) p.name = `Near ${c}`; } if (!quiet) title(); }
@@ -589,9 +593,17 @@ function outlook(m) {
   if (!a.some(wet)) o.kind = 'dry'; else if (wet(a[0])) { o.kind = 'wet'; const e = a.find((x, i) => !wet(x) && !(a[i + 1] && wet(a[i + 1]))); if (e) o.mins = mins(e[0]); } else { o.kind = 'soon'; o.mins = mins(a.find(wet)[0]); }
   return o;
 }
+// When the next rain starts, or ends, over the next 2 days. Times are the start of an hour, or null if it never happens.
+const RAINY = .004;
+function nextChange(time, mm, raining) {
+  const now = Date.now(), h = time.map((t, i) => ({ a: t * 1000 - HR, v: mm[i] })).filter(x => x.v != null && x.a + HR > now); if (h.length < 20) return undefined;
+  const i = h.findIndex((x, k) => raining ? x.v < RAINY && (!h[k + 1] || h[k + 1].v < RAINY) : x.v >= RAINY); return i < 0 ? null : Math.max(h[i].a, now);
+}
+const when = t => { const n = Date.now(), d = local(t).day; return d === local(n).day && t - n < 24 * HR ? fHr(t) : d === local(n + 24 * HR).day ? tr('tmrw', { t: fHr(t) }) : fAlert(t); };
 function headline() {
   const o = outlook(near); if (!o) return; const away = d => d < 60 ? tr('dMin', { n: d }) : d < 90 ? tr('dHour') : tr('dHours', { n: Math.round(d / 30) / 2 }), end = fHr(nearHour(o.a[o.a.length - 1][0] * 1000));
-  $('headline').textContent = o.kind === 'dry' ? tr('dry6') : o.kind === 'wet' ? o.mins ? tr('wetBreak', { d: away(o.mins) }) : tr('wetAll') : tr('soon', { d: away(o.mins) });
+  const turn = pt ? nextChange(pt.time, pt.precipitation, o.kind === 'wet') : undefined; o.turn = turn;
+  $('headline').textContent = o.kind === 'soon' ? tr('soon', { d: away(o.mins) }) : o.kind === 'wet' && o.mins ? tr('wetBreak', { d: away(o.mins) }) : turn === undefined ? tr(o.kind === 'dry' ? 'dry6' : 'wetAll') : o.kind === 'dry' ? turn === null ? tr('dry2') : turn - Date.now() < HR ? tr('dry6') : tr('dryUntilT', { t: when(turn) }) : turn === null ? tr('wetLong') : turn - Date.now() < 2 * HR ? tr('wetAll') : tr('wetUntil', { t: when(turn) });
   $('sub').textContent = o.total >= .05 ? tr('subTotal', { a: fP(o.total, true), t: end, p: fHr(nearHour(o.peak[0] * 1000)) }) : o.total > 0 && o.kind !== 'dry' ? tr('subLight', { t: end }) : '';
   const top = pt && pt.chance ? pt.time.reduce((b, t, i) => t * 1000 > Date.now() + 30 * MIN && t * 1000 <= Date.now() + 6.5 * HR && pt.chance[i] > b ? pt.chance[i] : b, 0) : 0, led = near !== raw && o.kind === 'wet';
   if (top && !led) { if (o.kind !== 'dry') $('sub').textContent += ' ' + tr('subChance', { p: pctOf(top) }); else if (top >= .1) $('sub').textContent = tr('subSmall', { p: pctOf(top) }); }
@@ -622,13 +634,13 @@ const soonRain = s => near ? near.time.reduce((a, t, i) => t > s - 3600 && t <= 
 function dryWindow() {
   if (!pt) return null; const now = Date.now(), late = local(now).hour >= 19, today = local(now).day, hrs = pt.time.map((s, i) => ({ a: s * 1000 - HR, b: s * 1000, v: pt.precipitation[i] == null ? null : Math.max(pt.precipitation[i], s * 1000 < now + 2.5 * HR ? soonRain(s) : 0) })).filter(h => h.v != null && h.b > now && h.b < now + 34 * HR).filter(h => { const l = local(h.a); return (l.day === today) === !late && l.hour >= 6 && l.hour < 22; });
   if (hrs.length < 2) return null; const runs = []; hrs.forEach(h => { const l = runs[runs.length - 1]; if (h.v < .004) { if (l && l.b === h.a) l.b = h.b; else runs.push({ a: h.a, b: h.b }); } }); const best = runs.sort((x, y) => (y.b - y.a) - (x.b - x.a))[0], day = late ? 'T' : '';
-  return !hrs.some(h => h.v >= .004) ? tr('dryAll' + day) : !best || best.b - best.a < HR * 1.5 && hrs.length > 4 ? tr('dryNone' + day) : best.a <= now ? tr('dryUntil', { b: fHr(best.b) }) : tr('dryBest' + day, { a: fHr(best.a), b: fHr(best.b) });
+  return !hrs.some(h => h.v >= .004) ? tr('dryAll' + day) : !best || best.b - best.a < HR * 1.5 && hrs.length > 4 ? tr('dryNone' + day) : best.a <= now ? dryWindow.until = tr('dryUntil', { b: fHr(best.b) }) : tr('dryBest' + day, { a: fHr(best.a), b: fHr(best.b) });
 }
 const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.600" fill="var(--now)"/><path d="M12 2v2.600M12 19.400V22M2 12h2.600M19.400 12H22M5 5l1.800 1.800M17.200 17.200L19 19M19 5l-1.800 1.800M6.800 17.200L5 19" stroke="var(--now)" stroke-width="2" stroke-linecap="round"/></svg>';
 const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2L5 13.500h5.500L9.500 22 19 10h-6z" fill="var(--now)"/></svg>';
 const CHAI = '<svg class="chai" viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M9 7.500c-1.400-1.500 1.200-2.300 0-4M14 7.500c-1.400-1.500 1.200-2.300 0-4" fill="none" stroke="var(--dim)" stroke-width="1.500" stroke-linecap="round"/><path d="M5.500 10h12.500l-1.600 10.200a1.500 1.500 0 0 1-1.500 1.300H8.600a1.500 1.500 0 0 1-1.500-1.300z" fill="#c8693a"/><path d="M5.500 10h12.500l-.4 2.400H5.900z" fill="#8d4322"/><path d="M6.700 16h10.100" stroke="#e59a6b" stroke-width="1.300"/></svg>';
 function tips(o) {
-  const k = $('tips'), row = (svg, t) => { const d = el('div', 'tip'); d.innerHTML = svg; d.append(el('span', '', t)); k.append(d); }; k.textContent = ''; const w = dryWindow(); if (w) row(SUN, w); indiaTips(row);
+  const k = $('tips'), row = (svg, t) => { const d = el('div', 'tip'); d.innerHTML = svg; d.append(el('span', '', t)); k.append(d); }; k.textContent = ''; const w = dryWindow(), said = o.kind === 'dry' && (o.turn === null || [tr('dryAll'), tr('dryAllT')].includes(w) || w && pt.precipitation.length && w === dryWindow.until); if (w && !said) row(SUN, w); indiaTips(row);
   if (o.kind === 'soon' && o.mins <= 60) row(CHAI, tr('chaiSoon')); else if (o.kind === 'wet' && o.total >= .03) row(CHAI, tr('chaiNow'));
 }
 function values() { const s = (i, k, f) => { const v = at(pt, k, cur); $(i).textContent = v == null ? '...' : f(v); }; s('vT', 'temperature_2m', v => fT(v) + (metric() ? 'C' : 'F')); s('vG', 'wind_gusts_10m', fW); s('vP', 'precipitation', v => fP(v));
@@ -674,7 +686,13 @@ $('chart').onpointermove = e => { if (!CX) return; const r = $('chart').getBound
 $('chart').onpointerleave = () => { mark(); key(); };
 
 const warnL = L.layerGroup().addTo(map);
-function warnings() { if (!state) return; getJSON('https://api.weather.gov/alerts/active?area=' + state).then(j => { warnL.clearLayers(); j.features.filter(f => f.geometry && !(Date.parse(f.properties.ends || f.properties.expires) < Date.now())).forEach(f => { const p = f.properties; L.geoJSON(f, { style: { color: /Tornado/.test(p.event) ? '#ff2d2d' : /Flood/.test(p.event) ? '#38e07b' : '#ffb84d', weight: 2.5, fillOpacity: .08 } }).bindTooltip(el('span', '', `${p.event} until ${fClock(new Date(p.ends || p.expires))}`), { sticky: true }).addTo(warnL); }); }).catch(() => { }); }
+// Outline official US warnings on the map, each with its name. Milder advisories stay in the Alerts tab only.
+function warnings() {
+  if (!state) return; getJSON('https://api.weather.gov/alerts/active?area=' + state).then(j => {
+    warnL.clearLayers(); j.features.filter(f => f.geometry && /Warning$/.test(f.properties.event) && !(Date.parse(f.properties.ends || f.properties.expires) < Date.now())).forEach(f => { const e = f.properties.event; L.geoJSON(f, { interactive: false, style: { color: /Tornado/.test(e) ? '#ff4d4d' : /Flood/.test(e) ? '#ff9d5c' : '#ffd24d', weight: 2, dashArray: '6 5', fillOpacity: .06 } }).bindTooltip(el('span', '', e), { permanent: true, direction: 'center', className: 'warn' }).addTo(warnL); });
+  }).catch(() => { });
+}
+const near7 = () => map.getContainer().classList.toggle('far', map.getZoom() < 7); map.on('zoomend', near7); near7();
 
 /* ---------- Controls ---------- */
 const press = (sel, b) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -683,7 +701,7 @@ $('scrub').oninput = e => { setPlay(false); cur = t0 + e.target.value / 1000 * (
 $('nowB').onclick = () => { setPlay(false); cur = cl(Date.now(), t0, t1); };
 $('speed').onclick = () => { speed = speed === 4 ? .5 : speed * 2; $('speed').textContent = speed + 'x'; };
 document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ahead = +b.dataset.h; press('[data-h]', b); refresh(false, true); });
-document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; press('[data-m]', b); failed = false; refresh(false); });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; press('[data-m]', b); failed = false; autoplay(); refresh(false); });
 $('chipS').onchange = () => { chips(); loadCity(); }; $('themeS').onchange = e => setTheme(e.target.value);
 $('langS').value = lang; $('unitS').value = unitPref;
 $('langS').onchange = e => { lang = e.target.value; write('lang', lang); repaint(); }; $('unitS').onchange = e => { unitPref = e.target.value; write('units', unitPref); repaint(); };
@@ -696,6 +714,15 @@ $('windB').onchange = e => { windOn = e.target.checked; wx.clearRect(0, 0, wc.wi
 const TABS = ['t-days', 't-tot', 't-al'];
 function tab(id) { TABS.forEach(t => { const on = t === id; $(t).setAttribute('aria-selected', on); $(t).tabIndex = on ? 0 : -1; $($(t).getAttribute('aria-controls')).hidden = !on; }); }
 TABS.forEach((t, i) => { $(t).onclick = () => tab(t); $(t).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = TABS[(i + d + 3) % 3]; tab(n); $(n).focus(); } }; });
+const phone = matchMedia('(max-width: 900px) and (pointer: coarse)'), grip = () => map.dragging[phone.matches ? 'disable' : 'enable'](); grip(); phone.addEventListener('change', grip);
+let touch0 = null, hinted = false, hintT;
+map.getContainer().addEventListener('touchstart', e => { touch0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; if (!touch0) $('hint').classList.remove('on'); }, { passive: true });
+map.getContainer().addEventListener('touchmove', e => {
+  if (!phone.matches || !touch0 || e.touches.length > 1) return; const dx = Math.abs(e.touches[0].clientX - touch0.x), dy = Math.abs(e.touches[0].clientY - touch0.y); if (Math.max(dx, dy) < 24 || hinted && dx < dy) return;
+  hinted = true; touch0 = null; $('hint').textContent = tr('twoF'); $('hint').classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => $('hint').classList.remove('on'), 1600);
+}, { passive: true });
+// Phones can drop the map's graphics while the page is in the background. Reload to bring it back, at the same place.
+if (gl) { const revive = () => { if (!gl.isContextLost() || document.visibilityState !== 'visible') return; try { if (Date.now() - (+sessionStorage.getItem('rimjhim.revive') || 0) < 30000) return; sessionStorage.setItem('rimjhim.revive', Date.now()); if (active && !active.live) sessionStorage.setItem('rimjhim.resume', JSON.stringify(active)); location.reload(); } catch (e) { } }; glc.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(revive, 300); }); document.addEventListener('visibilitychange', revive); }
 map.on('click', e => { if ($('opts').open) $('opts').open = false; else { touched = true; const c = e.latlng.wrap(); setPlace({ lat: c.lat, lon: c.lng }); } });
 
 /* ---------- My places ---------- */
@@ -708,8 +735,9 @@ const store = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); 
 const same = (a, b) => a && b && !a.live === !b.live && Math.abs(a.lat - b.lat) < .02 && Math.abs(a.lon - b.lon) < .02, pkey = p => p.lat.toFixed(2) + p.lon.toFixed(2);
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z" fill="currentColor"/></svg>';
 const pins = L.layerGroup().addTo(map);
-function go(p) { touched = true; map.setView([p.lat, p.lon], Math.max(7, Math.min(9, map.getZoom()))); setPlace(p); if (innerWidth <= 900) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
-function brief(p) { const o = info.get(pkey(p)); if (!o) return ''; const d = o.mins; return o.kind === 'dry' ? tr('cDry') : o.kind === 'wet' ? tr('cWet') : d < 60 ? tr('cMin', { n: d }) : tr('cHr', { n: Math.round(d / 60) }); }
+const autoplay = () => { if (!calm && !playing) setPlay(true); };
+function go(p) { touched = true; autoplay(); map.setView([p.lat, p.lon], Math.max(7, Math.min(9, map.getZoom()))); setPlace(p); if (innerWidth <= 900) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
+function brief(p) { const o = info.get(pkey(p)); if (!o) return ''; const d = o.mins; return o.kind === 'dry' ? o.turn === undefined || o.turn && o.turn - Date.now() < 6 * HR ? tr('cDry') : o.turn === null ? tr('cNo2') : tr('cNoH', { n: Math.floor((o.turn - Date.now()) / HR) }) : o.kind === 'wet' ? tr('cWet') : d < 60 ? tr('cMin', { n: d }) : tr('cHr', { n: Math.round(d / 60) }); }
 function card(p, label) {
   const c = el('div', 'card'), b = el('button', 'pick'), o = info.get(pkey(p)), n = el('span', 'nm'); if (p.live) n.innerHTML = PIN; n.append(label); b.append(n, el('b', '', o && o.temp != null && !editing ? fT(o.temp) : ''), el('small', o && o.kind !== 'dry' ? 'rain' : '', brief(p)));
   if (same(p, active)) b.setAttribute('aria-current', 'true'); b.onclick = () => go(p); c.append(b);
@@ -720,6 +748,8 @@ function drawPlaces() {
   const k = $('cards'); k.textContent = '';
   if (live) k.append(card(live, tr('myLoc')));
   else { const c = el('div', 'card'), b = el('button', 'pick ask'), n = el('span', 'nm'); n.innerHTML = PIN; n.append(tr('myLoc')); b.append(n, el('small', '', tr('geo_' + geo))); b.onclick = () => locate(true); c.append(b); k.append(c); }
+  // The place being viewed gets a card of its own, which goes away unless it is saved.
+  if (active && !active.live && active.name && !saved.some(q => same(q, active))) { const label = active.name.split(',')[0], c = card(active, label), x = el('button', 'add', '+'); c.classList.add('temp'); x.setAttribute('aria-label', tr('keep', { c: label })); x.title = tr('save'); x.onclick = () => $('save').click(); c.append(x); k.append(c); }
   saved.forEach(p => k.append(card(p, p.name.split(',')[0])));
   $('edit').hidden = !saved.length; $('edit').textContent = tr(editing ? 'done' : 'edit');
   const on = active && saved.some(p => same(p, { ...active, live: false })), s = $('save'); s.setAttribute('aria-pressed', !!on); s.title = s.lastChild.textContent = tr(on ? 'saved' : 'save'); s.hidden = !active;
@@ -733,8 +763,8 @@ $('save').onclick = () => {
 };
 async function loadPlaces() {
   const ps = [live, ...saved].filter(Boolean); if (!ps.length) return;
-  const spots = `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}`, extra = await getJSON(OM + spots + '&hourly=precipitation&past_hours=1&forecast_hours=9&models=' + BLEND_US).then(j => [j].flat()).catch(() => []);
-  try { [await getJSON(OM + `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}&current=temperature_2m&minutely_15=precipitation&forecast_minutely_15=26`)].flat().forEach((d, i) => { const h = extra[i] && extra[i].hourly, where = fitFor(ps[i].lat, ps[i].lon), b = h && blend(h, where, 25.4), o = outlook(b ? refine(d.minutely_15, h.time, b, where) : d.minutely_15); if (o) info.set(pkey(ps[i]), { kind: o.kind, mins: o.mins, temp: d.current.temperature_2m }); }); drawPlaces(); } catch (e) { }
+  const spots = `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}`, extra = await getJSON(OM + spots + '&hourly=precipitation&past_hours=1&forecast_hours=49&models=' + BLEND_US).then(j => [j].flat()).catch(() => []);
+  try { [await getJSON(OM + `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}&current=temperature_2m&minutely_15=precipitation&forecast_minutely_15=26`)].flat().forEach((d, i) => { const h = extra[i] && extra[i].hourly, where = fitFor(ps[i].lat, ps[i].lon), b = h && blend(h, where, 25.4), o = outlook(b ? refine(d.minutely_15, h.time, b, where) : d.minutely_15); if (o) info.set(pkey(ps[i]), { kind: o.kind, mins: o.mins, temp: d.current.temperature_2m, turn: b ? nextChange(h.time, b.map(x => x && x.mm / 25.4), false) : undefined }); }); drawPlaces(); } catch (e) { }
 }
 const permission = async () => { try { return (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { return 'prompt'; } };
 // Location is rounded to about a kilometer before it is used or sent anywhere.
@@ -758,6 +788,7 @@ $('sCopy').onclick = async () => { const s = shareData(), l = $('sCopy').querySe
 $('sMore').onclick = () => { const s = shareData(); navigator.share({ title: 'Rimjhim', text: s.text, url: s.url }).catch(() => { }); shut(); };
 document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#shareW')) shut(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { shut(); $('share').focus(); } });
 function fromLink() {
+  try { const k = sessionStorage.getItem('rimjhim.resume'); if (k) { sessionStorage.removeItem('rimjhim.resume'); return JSON.parse(k); } } catch (e) { }
   const q = new URLSearchParams(location.search), m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get('p') || ''); if (!m || Math.abs(m[1]) > 85 || Math.abs(m[2]) > 180) return null;
   const n = (q.get('n') || '').replace(/[^\p{L}\p{M}\p{N} .,'()-]/gu, '').trim().slice(0, 60); return { lat: +m[1], lon: +m[2], ...(n && { name: n }) };
 }
@@ -786,18 +817,26 @@ const ST = Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA Ca
 let found = [], sel = -1, askId = 0, askT;
 function say(t) { $('hits').textContent = t; found = []; sel = -1; $('q').setAttribute('aria-expanded', 'false'); }
 function mark1(i) { sel = i; [...$('hits').children].forEach((o, k) => o.setAttribute('aria-selected', k === i)); if (i < 0) $('q').removeAttribute('aria-activedescendant'); else $('q').setAttribute('aria-activedescendant', 'hit' + i); }
-function choose(p) { say(''); $('q').value = ''; $('q').blur(); ++askId; go(p); }
+function choose(p) { say(''); $('q').value = ''; $('q').blur(); ++askId; if (mode !== 'radar') { mode = 'radar'; press('[data-m]', document.querySelector('[data-m=radar]')); } go(p); region(); }
+// Postal codes the main search doesn't know: full UK and Canadian codes, Japan, the Netherlands, Australia and Germany.
+async function findPost(q) {
+  const quick = u => fetch(u, { signal: AbortSignal.timeout(4000) }).then(x => x.ok ? x.json() : null).catch(() => null), up = q.toUpperCase().replace(/\s+/g, ''), zip = async (c, z, show) => { const j = await quick(`https://api.zippopotam.us/${c}/${z}`), v = j && j.places && j.places[0]; return v ? [{ name: `${v['place name'].split(/ \(| \//)[0]}, ${j.country}`, lat: +v.latitude, lon: +v.longitude, us: false, sub: show || z }] : []; };
+  if (/^[A-Z]{1,2}\d[A-Z\d]?(\d[A-Z]{2})?$/.test(up)) { const all = /\d[A-Z]{2}$/.test(up) && up.length > 4, j = await quick(`https://api.postcodes.io/${all ? 'postcodes' : 'outcodes'}/${up}`), v = j && j.result; if (v && v.latitude) return [{ name: `${[v.admin_district].flat()[0] || up}, United Kingdom`, lat: v.latitude, lon: v.longitude, tz: 'Europe/London', us: false, sub: v.postcode || v.outcode }]; }
+  if (/^[A-Z]\d[A-Z](\d[A-Z]\d)?$/.test(up)) return zip('ca', up.slice(0, 3)); if (/^\d{3}-?\d{4}$/.test(up)) return zip('jp', up.replace(/^(\d{3})-?/, '$1-')); if (/^\d{4}[A-Z]{2}$/.test(up)) return zip('nl', up.slice(0, 4)); if (/^\d{4}$/.test(up)) return zip('au', up); if (/^\d{5}$/.test(up)) return zip('de', up); return null;
+}
+const fromUS = /^(America|Pacific\/Honolulu)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
 const pinFiles = {};
 async function findPin(pin) {
   const a = pin[0], d = await (pinFiles[a] ||= getJSON(`pins/${a}.json`, 2).catch(e => { delete pinFiles[a]; throw e; })), v = d.p[pin]; if (!v) return [];
-  return [{ name: `${v[2]}, ${pin}`, lat: v[0], lon: v[1], tz: 'Asia/Kolkata', us: false, sub: v[2] === d.d[v[3]] ? d.s[v[4]] : `${d.d[v[3]]}, ${d.s[v[4]]}` }];
+  return [{ name: v[2] === d.d[v[3]] ? `${v[2]}, ${pin}` : `${v[2]}, ${d.d[v[3]]}`, lat: v[0], lon: v[1], tz: 'Asia/Kolkata', us: false, sub: v[2] === d.d[v[3]] ? d.s[v[4]] : `${pin}, ${d.s[v[4]]}` }];
 }
 async function search() {
   const id = ++askId, [name, st = ''] = $('q').value.toLowerCase().split(',').map(x => x.trim()); if (name.length < 2) { say(''); return []; }
   try {
     const pin = name.replace(/\s/g, ''), local = /[\u0900-\u097f]/.test(name) || !st && /hi|mr/.test(lang) ? '&language=hi' : '';
-    const want = ST[st] || st, r = /^[1-9]\d{5}$/.test(pin) ? [] : ((await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=20' + local + '&name=' + encodeURIComponent(name), 2)).results || []).filter(x => /^PPL/.test(x.feature_code || 'PPL') && (!want || (x.admin1 || '').toLowerCase().startsWith(want) || (x.country || '').toLowerCase().startsWith(want))).sort((a, b) => /^\d{5}$/.test(name) ? (b.country_code === 'US') - (a.country_code === 'US') : fromIndia ? (b.country_code === 'IN') - (a.country_code === 'IN') : 0); if (id !== askId) return [];
-    const list = /^[1-9]\d{5}$/.test(pin) ? await findPin(pin) : r.slice(0, 6).map(x => ({ name: `${x.name}, ${x.country_code === 'US' ? x.admin1 : x.country || x.admin1 || ''}`, lat: x.latitude, lon: x.longitude, tz: x.timezone, sub: x.country_code === 'US' ? x.admin2 && x.admin2 + (/county|parish|city/i.test(x.admin2) ? '' : ' County') : x.admin1 })); if (id !== askId) return []; say(list.length ? '' : tr('noMatch')); found = list;
+    const post = /\d/.test(name) && !/^[1-9]\d{5}$/.test(pin) ? findPost(name).catch(() => null) : null;
+    const want = ST[st] || st, r = /^[1-9]\d{5}$/.test(pin) ? [] : ((await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=20' + local + '&name=' + encodeURIComponent(name), 2)).results || []).filter(x => /^PPL/.test(x.feature_code || 'PPL') && (!want || (x.admin1 || '').toLowerCase().startsWith(want) || (x.country || '').toLowerCase().startsWith(want))).sort((a, b) => /^\d{5}$/.test(name) ? !fromUS ? 0 : (b.country_code === 'US') - (a.country_code === 'US') : fromIndia ? (b.country_code === 'IN') - (a.country_code === 'IN') : 0); if (id !== askId) return [];
+    const list = /^[1-9]\d{5}$/.test(pin) ? await findPin(pin) : r.slice(0, 6).map(x => ({ name: `${x.name}, ${x.country_code === 'US' ? x.admin1 : x.country || x.admin1 || ''}`, lat: x.latitude, lon: x.longitude, tz: x.timezone, sub: x.country_code === 'US' ? x.admin2 && x.admin2 + (/county|parish|city/i.test(x.admin2) ? '' : ' County') : x.admin1 })); if (post) { const q = await post || []; /^\d{4,5}$/.test(name) ? list.splice(fromUS ? 1 : 0, 0, ...q) : list.unshift(...q); list.length = Math.min(list.length, 7); } if (id !== askId) return []; say(list.length ? '' : tr('noMatch')); found = list;
     list.forEach((p, i) => { const o = el('div', 'hit'); o.id = 'hit' + i; o.setAttribute('role', 'option'); o.append(el('b', '', p.name)); if (p.sub) o.append(el('span', '', p.sub)); o.onpointerdown = e => { e.preventDefault(); choose(p); }; o.onpointerenter = () => mark1(i); $('hits').append(o); });
     $('q').setAttribute('aria-expanded', !!list.length); if (list.length) mark1(0); return list;
   } catch (e) { if (id === askId) say(tr('searchDown')); return []; }
