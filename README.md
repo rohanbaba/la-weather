@@ -64,7 +64,7 @@ The in-between frames are estimates for display. They add no new forecast inform
 
 No single weather model is best everywhere, so the app blends six of them, two of which are AI models, plus HRRR and NBM in the US. The weights were fitted to hourly rain reports from airports in 2026, then scored on places held out of the fit.
 
-| | Reports used | Best single source used before | Blend |
+| | Reports used | Before, one model | Blend |
 | --- | --- | --- | --- |
 | India, June to September | 13 airports | 0.19 | 0.24 |
 | India, a full day ahead | 8 airports | 0.15 | 0.20 |
