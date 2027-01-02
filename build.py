@@ -8,7 +8,7 @@ for css in ("vendor/leaflet/leaflet.css", "style.css"):
     html = html.replace(f'<link rel="stylesheet" href="{css}">', f"<style>{read(css)}</style>")
 for js in ("vendor/leaflet/leaflet.js", "app.js"):
     html = html.replace(f'<script src="{js}"></script>', f"<script>{read(js)}</script>")
-out = root / "dist" / "la-live-weather-map.html"
+out = root / "dist" / "rimjhim.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
 print(out)

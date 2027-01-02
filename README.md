@@ -1,4 +1,8 @@
-# LA Weather
+<img src="logo.svg" width="72" alt="">
+
+# Rimjhim
+
+*Rimjhim* (रिमझिम) is the Hindi word for the soft pitter-patter of rain.
 
 A live weather map for Los Angeles and Southern California. It plays the last 2 hours of measured radar, then runs straight into a radar forecast for the next 6 or 15 hours, with smooth motion between frames.
 
@@ -23,14 +27,14 @@ The data refreshes every 10 minutes while the page is open.
 Serve the folder with any static file server:
 
 ```bash
-git clone https://github.com/rohanbaba/la-weather.git
-cd la-weather
+git clone https://github.com/rohanbaba/rimjhim.git
+cd rimjhim
 python3 -m http.server 8000
 ```
 
 Then open <http://localhost:8000>.
 
-For a single file you can open by double clicking, run `python3 build.py` and open `dist/la-live-weather-map.html`.
+For a single file you can open by double clicking, run `python3 build.py` and open `dist/rimjhim.html`.
 
 It also works on GitHub Pages: in the repo settings, under Pages, deploy from the `main` branch.
 
@@ -72,5 +76,6 @@ These services are free but have their own terms and usage limits. Check them be
 | `index.html` | Page structure |
 | `style.css` | Layout and themes |
 | `app.js` | Map, data loading, motion tracking and controls |
+| `logo.svg` | App logo |
 | `build.py` | Bundles everything into one HTML file |
 | `vendor/leaflet` | [Leaflet](https://leafletjs.com/) 1.9.4, under its own BSD 2-Clause license |

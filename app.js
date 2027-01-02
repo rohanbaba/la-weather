@@ -1,4 +1,4 @@
-/* LA Weather. Live radar, HRRR radar forecast and GOES satellite with motion-tracked playback. */
+/* Rimjhim. Live radar, HRRR radar forecast and GOES satellite with motion-tracked playback. */
 const $ = id => document.getElementById(id), MIN = 6e4, HR = 36e5;
 const cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };

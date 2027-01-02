@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LA Weather: live radar and forecast map</title>
+<title>Rimjhim: live rain map for Los Angeles</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Rimjhim%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%231b3a4d%22/%3E%3Cpath%20d%3D%22M20%2012c5%207%208%2011%208%2015a8%208%200%200%201-16%200c0-4%203-8%208-15z%22%20fill%3D%22%236cc0ec%22/%3E%3Cpath%20d%3D%22M42%2021c6.500%209%2010.500%2014%2010.500%2019.500a10.500%2010.500%200%200%201-21%200C31.500%2035%2035.500%2030%2042%2021z%22%20fill%3D%22%23ffb84d%22/%3E%3Cpath%20d%3D%22M19%2039c3.200%204.500%205%207%205%209.500a5%205%200%200%201-10%200c0-2.500%201.800-5%205-9.500z%22%20fill%3D%22%23eef3f5%22/%3E%3C/svg%3E">
 <meta name="description" content="Live rain radar, a smooth radar forecast, satellite clouds and official alerts for Los Angeles.">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
@@ -45,6 +46,7 @@
 </main>
 
 <aside id="panel">
+  <div id="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1b3a4d"/><path d="M20 12c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="#6cc0ec"/><path d="M42 21c6.500 9 10.500 14 10.500 19.500a10.500 10.500 0 0 1-21 0C31.500 35 35.500 30 42 21z" fill="#ffb84d"/><path d="M19 39c3.200 4.500 5 7 5 9.500a5 5 0 0 1-10 0c0-2.500 1.800-5 5-9.500z" fill="#eef3f5"/></svg><b>Rimjhim</b><span>Live rain map</span></div>
   <form id="search"><input id="q" placeholder="Search a city" aria-label="Search a city" autocomplete="off"><button type="button" id="geo">Near me</button></form>
   <div id="hits" aria-live="polite"></div>
   <p id="place">Long Beach, California</p>
