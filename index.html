@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Live rain radar and forecast for your city, anywhere. Free, no sign-up.">
 <meta name="twitter:image" content="https://rohanbaba.github.io/rimjhim/share-storm.jpg">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=22d05298">
+<link rel="stylesheet" href="style.css?v=90b7d66d">
 </head>
 <body>
 <main id="stage">
@@ -38,14 +38,14 @@
       <button data-m="radar" aria-pressed="true" data-t="rain">Rain</button>
       <button data-m="ir" aria-pressed="false" data-t="clouds">Clouds</button>
       <button data-m="both" aria-pressed="false" data-t="both">Both</button>
-      <button data-m="geo" aria-pressed="false" data-t="photo">Photo</button>
+      <button data-m="geo" aria-pressed="false" data-t="photo">Satellite</button>
     </div>
     <details id="opts"><summary data-t="options">Options</summary>
       <div class="pop">
         <label><span data-t="language">Language</span><select id="langS"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hg">Hinglish</option><option value="mr">मराठी</option></select></label>
         <label><span data-t="units">Units</span><select id="unitS"><option value="" data-t="auto">Match the place</option><option value="f">°F, inches</option><option value="c">°C, mm</option></select></label>
         <label><span data-t="labels">City labels</span><select id="chipS"><option value="" data-t="off">Off</option><option value="t" data-t="temp">Temperature</option><option value="g" data-t="gusts">Wind gusts</option><option value="p" data-t="rainHr">Rain that hour</option></select></label>
-        <label><span data-t="style">Map style</span><select id="themeS"><option value="dark" data-t="dark">Dark</option><option value="light" data-t="lightM">Light</option><option value="sat" data-t="satM">Satellite</option></select></label>
+        <label><span data-t="style">Map style</span><select id="themeS"><option value="dark" data-t="dark">Dark</option><option value="light" data-t="lightM">Light</option><option value="sat" data-t="satM">Satellite map</option></select></label>
         <label class="ck"><input type="checkbox" id="windB"> <span data-t="windF">Show wind flow</span></label>
         <button id="install" hidden data-t="install">Add to home screen</button><p id="iosTip" class="dim" hidden data-t="ios"></p>
       </div></details>
@@ -87,6 +87,6 @@
   <footer class="dim"><p data-t="foot1"></p><p data-t="foot2"></p></footer></div>
 </aside>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js?v=3815fea3"></script>
+<script src="app.js?v=176432fd"></script>
 </body>
 </html>

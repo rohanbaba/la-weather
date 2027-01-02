@@ -15,7 +15,7 @@ No account, API key, build step or server is needed.
 ## What it does
 
 - **Rain:** measured radar, then forecast radar, on one timeline.
-- **Clouds and Photo:** satellite views of the past few hours, plus a combined clouds and rain view.
+- **Clouds and Satellite:** satellite views of the past few hours, plus a combined clouds and rain view.
 - **Your location:** if you allow it, the map opens where you are. Otherwise it opens in Los Angeles.
 - **Any city:** search by city, city and state or country, or postal code (US, India, UK, Canada, Australia, Japan and most of Europe), or click anywhere on the map.
 - **My places:** save up to 12 places and see the temperature and next rain for each one at a glance.
@@ -89,9 +89,9 @@ Outside the US there is no free forecast radar, so later hours are drawn from fo
 
 One finger scrolls the page and two fingers move the map, so the map never traps you. The pin moves with a tap.
 
-## What Photo mode shows
+## What Satellite mode shows
 
-Weather satellites see about 1 to 3 kilometers per pixel, which looks soft up close. Photo shows their real picture with nothing drawn on it except your pin. Zoomed in past city level, where that picture turns blurry, it keeps only the clouds from that picture and draws them over Esri's sharp ground imagery, which is older. Clouds are picked out by brightness, so snow and very bright ground can look like cloud, and thin cloud can be missed.
+Weather satellites see about 1 to 3 kilometers per pixel, which looks soft up close. Satellite mode shows their real picture with nothing drawn on it except your pin. Zoomed in past city level, where that picture turns blurry, it keeps only the clouds from that picture and draws them over Esri's sharp ground imagery, which is older. Clouds are picked out by brightness, so snow and very bright ground can look like cloud, and thin cloud can be missed.
 
 ## Made for India too
 
@@ -109,7 +109,7 @@ Weather satellites see about 1 to 3 kilometers per pixel, which looks soft up cl
 | Past rain | NOAA radar | RainViewer radar, where a country shares it |
 | Future rain on the map | Radar plus HRRR forecast radar | Radar plus a grid of blended model rain |
 | Clouds | GOES | Meteosat (Europe, Africa, India), Himawari (East Asia, Australia), GOES (Americas) |
-| Photo | GOES | Meteosat for Europe, Africa and India (daylight only in India), GOES for the Americas |
+| Satellite | GOES | Meteosat for Europe, Africa and India (daylight only in India), GOES for the Americas |
 | Week ahead | National Weather Service | Open-Meteo |
 | Alerts | National Weather Service | SACHET in India when the copy job runs, otherwise a link to the official source |
 
