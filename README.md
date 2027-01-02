@@ -1,4 +1,4 @@
-<img src="logo.svg" width="72" alt="">
+<img src="logo.svg" width="64" alt="">
 
 # Rimjhim
 
@@ -77,5 +77,6 @@ These services are free but have their own terms and usage limits. Check them be
 | `style.css` | Layout and themes |
 | `app.js` | Map, data loading, motion tracking and controls |
 | `logo.svg` | App logo |
+| `icon.png` | Home screen icon for phones |
 | `build.py` | Bundles everything into one HTML file |
 | `vendor/leaflet` | [Leaflet](https://leafletjs.com/) 1.9.4, under its own BSD 2-Clause license |
