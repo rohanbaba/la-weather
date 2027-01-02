@@ -20,7 +20,7 @@ No account, API key, build step or server is needed.
 - **Alerts:** active National Weather Service alerts, with warning areas drawn on the map.
 - **Options:** city labels for temperature, gusts or rain, a wind flow layer, and dark, light or satellite maps.
 
-The data refreshes every 10 minutes while the page is open.
+While the page is open, alerts refresh every 2 minutes and everything else every 10.
 
 ## Run it
 

@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), MIN = 6e4, HR = 36e5;
 const cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const fmt = o => { const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', ...o }); return t => f.format(t); };
-const fClock = fmt({ weekday: 'short', hour: 'numeric', minute: '2-digit' }), fHr = fmt({ hour: 'numeric' }), fDay = fmt({ weekday: 'short', hour: 'numeric' }), fH24 = fmt({ hour: 'numeric', hourCycle: 'h23' });
+const fClock = fmt({ weekday: 'short', hour: 'numeric', minute: '2-digit' }), fHr = fmt({ hour: 'numeric' }), fDay = fmt({ weekday: 'short', hour: 'numeric' }), fAlert = t => (new Date(t).getMinutes() ? fClock : fDay)(t), fH24 = fmt({ hour: 'numeric', hourCycle: 'h23' });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function getJSON(u, tries = 3) {
   for (let k = 1; ; k++) try { const r = await fetch(u); if (!r.ok) throw Error(r.status); return await r.json(); }
@@ -323,8 +323,16 @@ function setPlace(la, lo, name, quiet) {
   if (!quiet) { $('place').textContent = name || `${la.toFixed(2)}, ${lo.toFixed(2)}`; $('headline').textContent = 'Checking the next few hours'; $('sub').textContent = ''; $('alertbar').textContent = ''; pt = near = models = null; bars(); }
   getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=18').then(j => { if (!ok()) return; pt = j.hourly; near = j.minutely_15; lastClock = ''; bars(); headline(); }).catch(() => ok() && !quiet && ($('headline').textContent = 'The short-range forecast is not answering'));
   getJSON(OM + ll + '&hourly=precipitation&forecast_hours=49&models=' + MODELS.map(m => m[0])).then(j => { if (ok()) { models = j.hourly; drawChart(); } }).catch(() => ok() && ($('spread').textContent = 'The model comparison is not answering.'));
-  getJSON(`https://api.weather.gov/alerts/active?point=${loc.lat},${loc.lon}`).then(j => ok() && showAlerts(j.features)).catch(() => ok() && ($('alerts').textContent = 'Alerts did not load. Check weather.gov directly.'));
+  loadAlerts(quiet);
   getJSON(`https://api.weather.gov/points/${loc.lat},${loc.lon}`).then(p => { const r = p.properties.relativeLocation; if (ok() && !name && r) $('place').textContent = `Near ${r.properties.city}, ${r.properties.state}`; return getJSON(p.properties.forecast); }).then(j => ok() && showDays(j.properties)).catch(() => ok() && ($('days').textContent = 'The NWS forecast did not load for this spot.'));
+}
+let alertSig = '';
+function loadAlerts(quiet) {
+  const id = placeId; if (!quiet) alertSig = '';
+  getJSON(`https://api.weather.gov/alerts/active?point=${loc.lat},${loc.lon}`).then(j => {
+    if (id !== placeId) return; const a = j.features.filter(f => !(Date.parse(f.properties.ends || f.properties.expires) < Date.now())), sig = 'x' + a.map(f => f.properties.id).join();
+    if (sig !== alertSig) { alertSig = sig; showAlerts(a); }
+  }).catch(() => { if (id === placeId && !quiet) $('alerts').textContent = 'Alerts did not load. Check weather.gov directly.'; });
 }
 function headline() {
   const now = Date.now() / 1000, a = near.time.map((t, i) => [t, near.precipitation[i] || 0]).filter(x => x[0] > now && x[0] <= now + 6 * 3600), wet = x => x[1] >= .004; if (!a.length) return;
@@ -336,7 +344,7 @@ function headline() {
 function values() { const s = (i, k, f) => { const v = at(pt, k, cur); $(i).textContent = v == null ? '...' : f(v); }; s('vT', 'temperature_2m', v => Math.round(v) + '°F'); s('vG', 'wind_gusts_10m', v => Math.round(v) + ' mph'); s('vP', 'precipitation', v => v.toFixed(2) + ' in'); }
 function showAlerts(a) {
   const b = $('alerts'), top = $('alertbar'), rank = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }; b.textContent = top.textContent = ''; $('t-al').textContent = a.length ? `Alerts (${a.length})` : 'Alerts'; if (!a.length) { b.textContent = 'No active alerts for this spot.'; return; }
-  const ps = a.map(x => x.properties).sort((x, y) => (rank[x.severity] ?? 4) - (rank[y.severity] ?? 4)), until = p => { const e = p.ends || p.expires; return e ? ` until ${fDay(new Date(e))}` : ''; };
+  const ps = a.map(x => x.properties).sort((x, y) => (rank[x.severity] ?? 4) - (rank[y.severity] ?? 4)), until = p => { const e = p.ends || p.expires; return e ? ` until ${fAlert(new Date(e))}` : ''; };
   const t = el('button', '', ps[0].event + until(ps[0]) + (ps.length > 1 ? `, and ${ps.length - 1} more` : '')); t.onclick = () => tab('t-al'); top.append(t);
   ps.forEach(p => { const d = el('details', /Extreme|Severe/.test(p.severity) ? 'sev' : ''); d.append(el('summary', '', p.event + until(p)), el('p', '', (p.description || '').replace(/([^\n])\n(?!\n|\*|-)/g, '$1 ')), el('p', '', (p.instruction || '').replace(/\n(?!\n)/g, ' '))); b.append(d); });
 }
@@ -363,7 +371,7 @@ $('chart').onpointermove = e => { if (!CX) return; const r = $('chart').getBound
 $('chart').onpointerleave = () => { mark(); key(); };
 
 const warnL = L.layerGroup().addTo(map);
-function warnings() { getJSON('https://api.weather.gov/alerts/active?area=CA').then(j => { warnL.clearLayers(); j.features.filter(f => f.geometry).forEach(f => { const p = f.properties; L.geoJSON(f, { style: { color: /Tornado/.test(p.event) ? '#ff2d2d' : /Flood/.test(p.event) ? '#38e07b' : '#ffb84d', weight: 2.5, fillOpacity: .08 } }).bindTooltip(el('span', '', `${p.event} until ${fClock(new Date(p.ends || p.expires))}`), { sticky: true }).addTo(warnL); }); }).catch(() => { }); }
+function warnings() { getJSON('https://api.weather.gov/alerts/active?area=CA').then(j => { warnL.clearLayers(); j.features.filter(f => f.geometry && !(Date.parse(f.properties.ends || f.properties.expires) < Date.now())).forEach(f => { const p = f.properties; L.geoJSON(f, { style: { color: /Tornado/.test(p.event) ? '#ff2d2d' : /Flood/.test(p.event) ? '#38e07b' : '#ffb84d', weight: 2.5, fillOpacity: .08 } }).bindTooltip(el('span', '', `${p.event} until ${fClock(new Date(p.ends || p.expires))}`), { sticky: true }).addTo(warnL); }); }).catch(() => { }); }
 
 /* ---------- Controls ---------- */
 const press = (sel, b) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -391,7 +399,9 @@ function start() { setTheme($('themeS').value); refresh(false); setPlace(33.77, 
 $('loadR').onclick = () => { failed = false; runAsk = null; views.delete(viewKey()); refresh(false); };
 $('retry').onclick = () => { $('offline').hidden = true; start(); };
 sizeWind(); setPlay(playing); start(); if (!gl) $('status').textContent = 'This browser cannot draw the moving map (WebGL2 is off).';
-setInterval(() => { if (document.visibilityState === 'visible') { refresh(true); warnings(); loadCity(); setPlace(loc.lat, loc.lon, $('place').textContent, true); } }, 10 * MIN);
+setInterval(() => { if (document.visibilityState === 'visible') { refresh(true); loadCity(); setPlace(loc.lat, loc.lon, $('place').textContent, true); } }, 10 * MIN);
+
+setInterval(() => { if (document.visibilityState === 'visible') { warnings(); loadAlerts(true); } }, 2 * MIN);
 
 let prev = performance.now();
 function loop(t) {
