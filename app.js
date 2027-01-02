@@ -337,7 +337,7 @@ function setPlace(p, quiet) {
   const id = ++placeId, ok = () => id === placeId; active = p; loc = { lat: +p.lat.toFixed(4), lon: +p.lon.toFixed(4) }; pin.setLatLng([p.lat, p.lon]); const ll = `latitude=${loc.lat}&longitude=${loc.lon}`;
   if (p.tz) setTZ(p.tz);
   if (!quiet) { $('headline').textContent = 'Checking the next few hours'; $('sub').textContent = ''; $('alertbar').textContent = ''; $('days').textContent = $('alerts').textContent = $('spread').textContent = 'Loading'; $('nwsT').textContent = $('key').textContent = $('chart').innerHTML = ''; CX = pt = near = models = null; bars(); title(); }
-  getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=18').then(j => { if (!ok()) return; pt = j.hourly; near = j.minutely_15; lastClock = ''; bars(); headline(); }).catch(() => ok() && !quiet && ($('headline').textContent = 'The short-range forecast is not answering'));
+  getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=18').then(j => { if (!ok()) return; pt = j.hourly; near = j.minutely_15; lastClock = ''; bars(); headline(); values(); }).catch(() => ok() && !quiet && ($('headline').textContent = 'The short-range forecast is not answering'));
   getJSON(OM + ll + '&hourly=precipitation&forecast_hours=49&models=' + MODELS.map(m => m[0])).then(j => { if (ok()) { models = j.hourly; drawChart(); } }).catch(() => ok() && ($('spread').textContent = 'The model comparison is not answering.'));
   loadAlerts(quiet);
   getJSON(`https://api.weather.gov/points/${loc.lat},${loc.lon}`).then(j => {
@@ -488,7 +488,7 @@ async function start() {
 }
 $('loadR').onclick = () => { failed = false; runAsk = null; views.delete(viewKey()); refresh(false); };
 $('retry').onclick = () => { $('offline').hidden = true; start(); };
-sizeWind(); setPlay(playing); start(); if (!gl) $('status').textContent = 'This browser cannot draw the moving map (WebGL2 is off).';
+sizeWind(); setPlay(playing); start(); if (!gl) { $('loading').classList.add('bad'); $('loadT').textContent = 'The moving map needs graphics acceleration'; $('loadN').textContent = 'Turn it on in your browser settings, or try another browser. The forecast still works.'; $('dock').hidden = $('legend').hidden = true; }
 setInterval(() => { if (document.visibilityState === 'visible') { refresh(true); loadCity(); loadWind(true); loadPlaces(); setPlace(active, true); } }, 10 * MIN);
 
 setInterval(() => { if (document.visibilityState === 'visible') { warnings(); loadAlerts(true); } }, 2 * MIN);
