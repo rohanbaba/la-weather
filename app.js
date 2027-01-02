@@ -49,7 +49,7 @@ const WORDS = {
   'w_Sunny': ['Sunny', 'धूप', 'Dhoop', 'ऊन'], 'w_Mostly sunny': ['Mostly sunny', 'ज़्यादातर धूप', 'Zyadatar dhoop', 'बहुतेक ऊन'], 'w_Partly cloudy': ['Partly cloudy', 'थोड़े बादल', 'Thode baadal', 'थोडे ढग'], 'w_Cloudy': ['Cloudy', 'बादल', 'Baadal', 'ढगाळ'], 'w_Fog': ['Fog', 'कोहरा', 'Kohra', 'धुके'], 'w_Drizzle': ['Drizzle', 'फुहार', 'Phuhaar', 'रिमझिम'], 'w_Rain': ['Rain', 'बारिश', 'Baarish', 'पाऊस'], 'w_Snow': ['Snow', 'बर्फबारी', 'Barfbaari', 'बर्फवृष्टी'], 'w_Rain showers': ['Rain showers', 'बौछारें', 'Bauchhaarein', 'पावसाच्या सरी'], 'w_Snow showers': ['Snow showers', 'बर्फ की बौछारें', 'Barf ki bauchhaarein', 'बर्फाच्या सरी'], 'w_Thunderstorms': ['Thunderstorms', 'गरज के साथ बारिश', 'Garaj ke saath baarish', 'मेघगर्जनेसह पाऊस'],
   chance: ['Chance of rain', 'बारिश की संभावना', 'Baarish ka chance', 'पावसाची शक्यता'], chanceAmt: ['Rain chance, {a}', 'संभावना, {a}', 'Chance, {a}', 'शक्यता, {a}'], subChance: ['Chance peaks at {p}%.', 'सबसे ज़्यादा संभावना {p}%।', 'Sabse zyada chance {p}%.', 'सर्वाधिक शक्यता {p}%.'], subSmall: ['Small chance of a shower in the next few hours, up to {p}%.', 'अगले कुछ घंटों में हल्की फुहार की थोड़ी संभावना, {p}% तक।', 'Agle kuch ghanton mein halki phuhaar ka thoda chance, {p}% tak.', 'पुढच्या काही तासांत हलक्या सरीची थोडी शक्यता, {p}% पर्यंत.'],
   photoMix: ['Live clouds over a sharper, older ground photo', 'ताज़ा बादल, नीचे ज़मीन की पुरानी साफ़ तस्वीर', 'Taaza baadal, neeche zameen ki purani saaf photo', 'ताजे ढग, खाली जमिनीचा जुना स्पष्ट फोटो'],
-  noteDay: ['Dark there now. Showing the last daylight', 'वहाँ अभी अंधेरा है। दिन की आखिरी तस्वीरें', 'Wahan abhi andhera hai. Din ki aakhri images', 'तिथे आत्ता अंधार आहे. दिवसाची शेवटची चित्रे'],
+  nightMix: ['Tonight’s clouds over a map of city lights', 'आज रात के बादल, नीचे शहरों की रोशनी', 'Aaj raat ke baadal, neeche shehron ki roshni', 'आज रात्रीचे ढग, खाली शहरांचे दिवे'],
   dryUntilT: ['No rain until about {t}', '{t} तक बारिश नहीं', '{t} tak baarish nahi', '{t} पर्यंत पाऊस नाही'], tmrw: ['{t} tomorrow', 'कल {t}', 'kal {t}', 'उद्या {t}'], dry2: ['No rain expected today or tomorrow', 'आज और कल बारिश के आसार नहीं', 'Aaj aur kal baarish ke aasaar nahi', 'आज आणि उद्या पावसाची शक्यता नाही'],
   wetUntil: ['Raining until about {t}', 'करीब {t} तक बारिश होगी', 'Kareeb {t} tak baarish hogi', 'साधारण {t} पर्यंत पाऊस राहील'], wetLong: ['Rain on and off through tomorrow', 'कल तक रुक-रुक कर बारिश', 'Kal tak ruk-ruk kar baarish', 'उद्यापर्यंत अधूनमधून पाऊस'],
   cNoH: ['No rain for {n} h', '{n} घंटे बारिश नहीं', '{n} ghante baarish nahi', '{n} तास पाऊस नाही'], cNo2: ['No rain for 2 days', '2 दिन बारिश नहीं', '2 din baarish nahi', '2 दिवस पाऊस नाही'],
@@ -80,17 +80,18 @@ async function getJSON(u, tries = 3) {
 /* ---------- Base map ---------- */
 const map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 11, worldCopyJump: true, zoomSnap: .5 }).setView([34.05, -118.24], 8);
 // Only credit the sources on screen, so the line stays short.
-function credit() { const sat = mode !== 'radar', a = ['<a href="https://leafletjs.com">Leaflet</a>', 'Esri']; if (mode === 'radar' || mode === 'both') a.push(zone() === 'us' ? 'Radar: NOAA, Iowa Mesonet' : '<a href="https://www.rainviewer.com/">Weather data by RainViewer</a>'); if (sat) a.push(METEO[side()] ? `Contains modified EUMETSAT Meteosat data ${new Date().getFullYear()}` : 'NASA GIBS'); a.push('<a href="https://open-meteo.com/">Open-Meteo</a>'); map.attributionControl.setPrefix(a.join(' · ')); }
+function credit() { const sat = mode !== 'radar', a = ['<a href="https://leafletjs.com">Leaflet</a>', 'Esri']; if (mode === 'radar' || mode === 'both') a.push(zone() === 'us' ? 'Radar: NOAA, Iowa Mesonet' : '<a href="https://www.rainviewer.com/">Weather data by RainViewer</a>'); if (sat) a.push(METEO[side()] ? `Contains modified EUMETSAT Meteosat data ${new Date().getFullYear()}` : 'NASA GIBS'); if (ground() === 'night' && METEO[side()]) a.push('NASA Black Marble'); a.push('<a href="https://open-meteo.com/">Open-Meteo</a>'); map.attributionControl.setPrefix(a.join(' · ')); }
 L.control.zoom({ position: 'topright' }).addTo(map);
 [['weather', 350], ['roads', 370], ['labels', 440]].forEach(([n, z]) => { const p = map.createPane(n); p.style.zIndex = z; p.style.pointerEvents = 'none'; });
 const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
+const LIGHTS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 let bases = [], baseOK = false, dressed = '';
 // Satellite mode is only the picture: no roads, borders, names or warning shapes, whatever map style is chosen.
 function setTheme(t, photo) {
-  const k = t + !!photo; if (k === dressed) return; dressed = k; bases.forEach(b => b.remove());
+  const k = t + (photo || ''); if (k === dressed) return; dressed = k; bases.forEach(b => b.remove());
   document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
   const [base, ref] = { dark: ['Canvas/World_Dark_Gray_Base', 'Canvas/World_Dark_Gray_Reference'], light: ['Canvas/World_Light_Gray_Base', 'Canvas/World_Light_Gray_Reference'], sat: ['World_Imagery', 'Reference/World_Boundaries_and_Places'] }[photo ? 'sat' : t];
-  bases = [L.tileLayer(esri(base), {}), L.tileLayer(esri('Reference/World_Transportation'), { pane: 'roads', opacity: t === 'light' ? .45 : .3 }), L.tileLayer(esri(ref), { pane: 'labels' })];
+  bases = [photo === 'night' ? L.tileLayer(LIGHTS, { maxNativeZoom: 8 }) : L.tileLayer(esri(base), {}), L.tileLayer(esri('Reference/World_Transportation'), { pane: 'roads', opacity: t === 'light' ? .45 : .3 }), L.tileLayer(esri(ref), { pane: 'labels' })];
   if (photo) bases.length = 1; map.getContainer().classList.toggle('pure', !!photo);
   bases[0].on('tileload', () => { baseOK = true; $('offline').hidden = true; });
   bases.forEach(b => b.addTo(map)); drawChart(); dirty = true;
@@ -233,7 +234,7 @@ if (gl) {
   void main(){ if(any(lessThan(uv,vec2(0)))||any(greaterThan(uv,vec2(1)))) discard;
     vec2 f=texture(F,uv).rg; vec4 v=mix(smoothTex(A,uv-f*k),smoothTex(B,uv+f*(1.-k)),k);
     if(veil){ // Warm ground turns clear, clouds turn solid, and very cold storm tops keep their colors.
-      float hi=max(v.r,max(v.g,v.b)), c=smoothstep(.1,.28,hi-min(v.r,min(v.g,v.b))), a=mix(smoothstep(span.x,span.y,hi),.95,c)*v.a*op; o=vec4(mix(ink*(.72+.28*hi),v.rgb,c)*a,a); }
+      float hi=max(v.r,max(v.g,v.b)), c=smoothstep(.1,.28,hi-min(v.r,min(v.g,v.b))), a=mix(smoothstep(span.x,span.y,hi),.95,c)*v.a*op; o=vec4(mix(ink*(.72+.28*hi),v.rgb,c*(1.-close))*a,a); }
     else if(sat){ // Zoomed out, show the picture itself. Zoomed in, keep only its clouds, over the sharp ground below.
       vec3 lit=min(pow(v.rgb,vec3(.82))*1.08,1.); float c=smoothstep(mix(.42,.24,dark),mix(.72,.52,dark),min(v.g,v.b));
       vec4 clouds=vec4(mix(lit,vec3(1),.35)*c,c+(1.-c)*dark*.62); o=mix(vec4(lit,1),clouds,close)*v.a*op; } else { vec4 c=texture(P,vec2(v.r,.5)); o=vec4(c.rgb*c.a,c.a)*op; } }`));
@@ -280,6 +281,9 @@ const WMS = 'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&r
 const wms = (layer, t) => `${WMS}&layers=${layer}&time=${new Date(t).toISOString().slice(0, 19)}Z&width={w}&height={h}&bbox={box}`;
 // Height of the sun in degrees, good to about a degree.
 function sun(t, la, lo) { const d = t / 864e5 - 10957.5, g = (357.53 + .98560028 * d) * Math.PI / 180, l = (280.46 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * Math.PI / 180, e = 23.44 * Math.PI / 180, dec = Math.asin(Math.sin(e) * Math.sin(l)), ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), h = (280.46 + 360.98564737 * d + lo) * Math.PI / 180 - ra, f = la * Math.PI / 180; return Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(h)) * 180 / Math.PI; }
+// What satellite mode sits on. Meteosat over India has color only in daylight and the free Himawari feed has none,
+// so after dark both show infrared clouds over city lights. Himawari uses the ground photo by day.
+const dayOnly = () => ['Indian', 'Himawari'].includes(side()), ground = () => mode !== 'geo' ? '' : dayOnly() && sun(Date.now() - 62 * MIN, middle().la, middle().lo) <= 12 ? 'night' : 'day';
 async function satTimes(now, photo) {
   const sd = side(), M = METEO[sd];
   if (M) {
@@ -310,8 +314,9 @@ async function findSets(m, hours) {
     if (world) return { note: 'noteWorld', sets: [{ sat: false, op: .9, list: await worldTimes(now, hours) }] };
     const init = await modelRun(); return { note: init ? '' : 'noteNoFuture', sets: [{ sat: false, op: .9, list: radarTimes(now, init, hours) }] };
   }
-  const list = await satTimes(now, m === 'geo'); if (!list) return { none: true, sets: [] };
-  const note = !list[0] || !list[0].one ? '' : now - list[list.length - 1].t > 2 * HR ? 'noteDay' : 'noteHour', fine = METEO[side()] === METEO.Europe ? 7 : 6;
+  const under = m === 'geo' ? dayOnly() && (ground() === 'night' || side() === 'Himawari') : false, list = await satTimes(now, m === 'geo' && !under); if (!list) return { none: true, sets: [] };
+  const note = !list[0] || !list[0].one ? '' : 'noteHour', fine = METEO[side()] === METEO.Europe ? 7 : 6;
+  if (under) return { note, sets: [{ sat: true, veil: true, white: true, op: .95, max: fine, list }] };
   if (m === 'geo') return { note, sets: [{ sat: true, op: 1, max: 7, list }] };
   const s = [{ sat: true, veil: true, op: m === 'both' ? .8 : .95, max: fine, list }];
   if (m === 'both') s.push({ sat: false, op: .92, list: world ? await worldTimes(now, 0) : radarTimes(now, null, 0) });
@@ -321,7 +326,7 @@ async function findSets(m, hours) {
 /* A view is one layer with all its frames. Finished views stay in memory so switching back is instant. */
 const views = new Map();
 let V = null, staged = null, warmed = false, noCover = false, asked = '';
-const viewKey = () => mode === 'radar' ? 'radar' + ahead + zone() : mode + side() + zone();
+const viewKey = () => mode === 'radar' ? 'radar' + ahead + zone() : mode + side() + zone() + (ground() || '');
 function bounds(s, hi) { const z = cl(Math.ceil(map.getZoom()) - (hi ? 1 : 2), 4, Math.min(7, s.max || 7)); return { z, a: map.project(map.containerPointToLatLng([0, 0]), z), b: map.project(map.containerPointToLatLng(map.getSize()), z) }; }
 const covers = v => v.tracks.every(t => { const n = bounds(t.set, v.hi); return t.z === n.z && n.a.x >= t.x * 256 && n.a.y >= t.y * 256 && n.b.x <= (t.x + t.cols) * 256 && n.b.y <= (t.y + t.rows) * 256 && (!t.box || n.a.x >= t.x * 256 + t.box[0] && n.a.y >= t.y * 256 + t.box[1] && n.b.x <= t.x * 256 + t.box[2] && n.b.y <= t.y * 256 + t.box[3]); });
 function makeView(key, found, made, hi) {
@@ -359,7 +364,7 @@ function activate(v, keep) {
   hold = 0; fade = 1; lastClock = ''; $('range').hidden = mode !== 'radar'; ticks(); legend(); enqueue(v); progress(); dirty = true;
 }
 async function refresh(silent, keep = silent) {
-  if (!gl) return; const id = ++build, key = viewKey(), have = views.get(key); dropStaged(); asked = key; setTheme($('themeS').value, mode === 'geo'); credit(); legend(); if (!silent) noCover = failed = false;
+  if (!gl) return; const id = ++build, key = viewKey(), have = views.get(key); dropStaged(); asked = key; setTheme($('themeS').value, ground()); credit(); legend(); if (!silent) noCover = failed = false;
   if (!silent) { if (have && Date.now() - have.made < 12 * MIN && covers(have)) return activate(have, keep); tracks = []; V = null; dirty = true; progress(); legend(); }
   const found = await findSets(mode, ahead); if (id !== build) return;
   const v = makeView(key, found, Date.now());
@@ -430,7 +435,7 @@ function draw() {
     const p = map.project(map.containerPointToLatLng([0, 0]), t.z), q = map.project(map.containerPointToLatLng(s), t.z), w = t.cols * 256, h = t.rows * 256;
     [a.tex, b.tex, fl, lut].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     gl.uniform4f(U.box, (p.x - t.x * 256) / w, (p.y - t.y * 256) / h, (q.x - t.x * 256) / w, (q.y - t.y * 256) / h);
-    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); { const e = mode === 'geo' ? sun(cur, middle().la, middle().lo) : 90; gl.uniform1f(U.close, cl((map.getZoom() - 8) / .5, 0, 1)); gl.uniform1f(U.dark, cl((4 - e) / 8, 0, 1)); } gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); { const e = mode === 'geo' ? sun(cur, middle().la, middle().lo) : 90; gl.uniform1f(U.close, t.set.veil ? +!!t.set.white : cl((map.getZoom() - 8) / .5, 0, 1)); gl.uniform1f(U.dark, cl((4 - e) / 8, 0, 1)); } gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(t.set.white ? ground() === 'night' ? [.62, .68, .8] : [1, 1, 1] : document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
 }
 map.on('zoomstart', () => glc.style.opacity = 0).on('zoomend', () => { glc.style.opacity = 1; region(); dirty = true; }).on('moveend', () => region()).on('move resize', () => dirty = true);
@@ -448,7 +453,7 @@ function ticks() {
 const rainColor = r => r < .1 ? '#5ca8cd' : r < .3 ? '#34be6e' : r < .6 ? '#fadc32' : r < 1 ? '#ff9c20' : '#f03e28';
 function bars() { const k = $('bars'); k.textContent = ''; if (!near) return; near.time.forEach((s, i) => { const t = s * 1000, v = near.precipitation[i]; if (!v || t <= Date.now() || t - 15 * MIN < t0 || t > t1 + MIN) return; const rate = v * 4, e = el('i'); e.style.left = `calc(${pct(t - 15 * MIN)}% + 1px)`; e.style.width = `calc(${pct(t) - pct(t - 15 * MIN)}% - 2px)`; e.style.height = cl(Math.sqrt(rate / 1.2) * 100, 8, 100) + '%'; e.style.background = rainColor(rate); k.append(e); }); }
 function legend() {
-  const g = $('legend'), ir = mode === 'ir'; g.textContent = ''; g.hidden = mode === 'geo' && map.getZoom() < 8.5; if (mode === 'geo') { g.append(el('span', '', tr('photoMix'))); return; } const i = el('i'), p = el('p');
+  const g = $('legend'), ir = mode === 'ir'; g.textContent = ''; const dusk = ground() === 'night'; g.hidden = mode === 'geo' && !dusk && side() !== 'Himawari' && map.getZoom() < 8.5; if (mode === 'geo') { g.append(el('span', '', tr(dusk ? 'nightMix' : 'photoMix'))); return; } const i = el('i'), p = el('p');
   i.style.background = `linear-gradient(90deg,${(ir ? METEO[side()] ? ['transparent', '#8d9aa3', '#fff'] : ['transparent', '#c9d1d6', '#fff', '#00c8f0', '#0a2bb0', '#00e600', '#ffee00', '#ff8a00'] : RAIN.slice(1, 10).map(c => `rgb(${c.slice(1, 4)})`)).join()})`;
   (ir ? [tr('lowC'), tr('highC')] : [tr('light'), tr('moderate'), tr('heavy')]).forEach(x => p.append(el('span', '', x))); g.append(i, p);
 }
@@ -707,7 +712,7 @@ $('nowB').onclick = () => { setPlay(false); cur = cl(Date.now(), t0, t1); };
 $('speed').onclick = () => { speed = speed === 4 ? .5 : speed * 2; $('speed').textContent = speed + 'x'; };
 document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ahead = +b.dataset.h; press('[data-h]', b); refresh(false, true); });
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; press('[data-m]', b); failed = false; autoplay(); refresh(false); });
-$('chipS').onchange = () => { chips(); loadCity(); }; $('themeS').onchange = e => setTheme(e.target.value, mode === 'geo');
+$('chipS').onchange = () => { chips(); loadCity(); }; $('themeS').onchange = e => setTheme(e.target.value, ground());
 $('langS').value = lang; $('unitS').value = unitPref;
 $('langS').onchange = e => { lang = e.target.value; write('lang', lang); repaint(); }; $('unitS').onchange = e => { unitPref = e.target.value; write('units', unitPref); repaint(); };
 // Redraw every word and number after a language, unit or country change.
@@ -865,7 +870,7 @@ async function start() {
 }
 $('loadR').onclick = () => { failed = false; runAsk = null; views.delete(viewKey()); refresh(false); };
 $('retry').onclick = () => { $('offline').hidden = true; start(); };
-sizeWind(); setPlay(playing); start(); if (!gl) { $('loading').classList.add('bad'); $('loadT').textContent = tr('noGL'); $('loadN').textContent = tr('noGL2'); $('dock').hidden = $('legend').hidden = true; }
+sizeWind(); setPlay(playing); start(); if (!gl) { $('loading').classList.add('bad'); $('loadT').textContent = tr('noGL'); $('loadN').textContent = tr('noGL2'); $('stage').style.setProperty('--dk', '0px'); $('dock').hidden = $('legend').hidden = true; }
 setInterval(() => { if (document.visibilityState === 'visible') { refresh(true); loadCity(); loadWind(true); loadPlaces(); setPlace(active, true); } }, 10 * MIN);
 
 setInterval(() => { if (document.visibilityState === 'visible') { warnings(); loadAlerts(true); } }, 2 * MIN);

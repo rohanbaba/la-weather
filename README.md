@@ -93,6 +93,8 @@ One finger scrolls the page and two fingers move the map, so the map never traps
 
 Weather satellites see about 1 to 3 kilometers per pixel, which looks soft up close. Satellite mode shows their real picture with nothing drawn on it except your pin. Zoomed in past city level, where that picture turns blurry, it keeps only the clouds from that picture and draws them over Esri's sharp ground imagery, which is older. Clouds are picked out by brightness, so snow and very bright ground can look like cloud, and thin cloud can be missed.
 
+After dark, the US and Europe show the satellite's own night view. India, East Asia and Australia have no free night color picture, so the app draws infrared clouds over NASA's Black Marble city lights.
+
 ## Made for India too
 
 - Visitors whose device is set to Indian time start in Mumbai, unless they share their location.
@@ -109,7 +111,7 @@ Weather satellites see about 1 to 3 kilometers per pixel, which looks soft up cl
 | Past rain | NOAA radar | RainViewer radar, where a country shares it |
 | Future rain on the map | Radar plus HRRR forecast radar | Radar plus a grid of blended model rain |
 | Clouds | GOES | Meteosat (Europe, Africa, India), Himawari (East Asia, Australia), GOES (Americas) |
-| Satellite | GOES | Meteosat for Europe, Africa and India (daylight only in India), GOES for the Americas |
+| Satellite | GOES | Meteosat for Europe, Africa and India (infrared after dark in India), Himawari infrared for East Asia and Australia, GOES for the Americas |
 | Week ahead | National Weather Service | Open-Meteo |
 | Alerts | National Weather Service | SACHET in India when the copy job runs, otherwise a link to the official source |
 
