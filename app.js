@@ -27,13 +27,13 @@ const WORDS = {
   srcNWS: ['Official National Weather Service forecast, updated {t}.', 'अमेरिकी मौसम सेवा (NWS) का पूर्वानुमान, {t} पर अपडेट।', 'National Weather Service ka forecast, {t} par update.', 'अमेरिकन हवामान सेवेचा (NWS) अंदाज, {t} ला अपडेट.'], srcWorld: ['Forecast blended from global weather models by Open-Meteo.', 'Open-Meteo का पूर्वानुमान, दुनिया के मौसम मॉडल से।', 'Open-Meteo ka forecast, global weather models se.', 'Open-Meteo चा अंदाज, जागतिक हवामान मॉडेलवर आधारित.'],
   spread0: ['All {n} forecast models agree: little or no rain over the next 48 hours.', 'सभी {n} मौसम मॉडल सहमत हैं: अगले 48 घंटे बारिश न के बराबर।', 'Saare {n} weather models sehmat hain: agle 48 ghante baarish na ke barabar.', 'सर्व {n} हवामान मॉडेल सहमत: पुढचे 48 तास पाऊस जवळपास नाही.'],
   spread: ['{n} forecast models expect {a} to {b} {u} over the next 48 hours. The wider the gap, the less certain it is.', '{n} मौसम मॉडल अगले 48 घंटों में {a} से {b} {u} बारिश बता रहे हैं। जितना बड़ा फर्क, उतना कम भरोसा।', '{n} weather models agle 48 ghante mein {a} se {b} {u} baarish bata rahe hain. Jitna bada farak, utna kam bharosa.', '{n} हवामान मॉडेल पुढच्या 48 तासांत {a} ते {b} {u} पाऊस सांगतात. फरक जितका मोठा, तितकी खात्री कमी.'], inches: ['inches', 'इंच', 'inch', 'इंच'],
-  rain: ['Rain', 'बारिश', 'Baarish', 'पाऊस'], clouds: ['Clouds', 'बादल', 'Baadal', 'ढग'], both: ['Both', 'दोनों', 'Dono', 'दोन्ही'], photo: ['Satellite', 'सैटेलाइट', 'Satellite', 'सॅटेलाइट'], options: ['Options', 'विकल्प', 'Options', 'पर्याय'],
+  rain: ['Rain', 'बारिश', 'Baarish', 'पाऊस'], clouds: ['Clouds', 'बादल', 'Baadal', 'ढग'], photo: ['Satellite', 'सैटेलाइट', 'Satellite', 'सॅटेलाइट'], options: ['Options', 'विकल्प', 'Options', 'पर्याय'],
   labels: ['City labels', 'शहरों पर दिखाएँ', 'Shehron par dikhayein', 'शहरांवर दाखवा'], off: ['Off', 'बंद', 'Off', 'बंद'], style: ['Map style', 'नक्शे का रंग', 'Map style', 'नकाशाचा रंग'], dark: ['Dark', 'गहरा', 'Dark', 'गडद'], lightM: ['Light', 'हल्का', 'Light', 'फिकट'], satM: ['Satellite map', 'सैटेलाइट नक्शा', 'Satellite map', 'सॅटेलाइट नकाशा'], windF: ['Show wind flow', 'हवा का बहाव दिखाएँ', 'Hawa ka bahaav dikhayein', 'वाऱ्याचा प्रवाह दाखवा'],
   language: ['Language', 'भाषा', 'Bhasha', 'भाषा'], units: ['Units', 'इकाई', 'Units', 'एकके'], auto: ['Match the place', 'जगह के हिसाब से', 'Jagah ke hisaab se', 'ठिकाणानुसार'], install: ['Add to home screen', 'होम स्क्रीन पर जोड़ें', 'Home screen par jodein', 'होम स्क्रीनवर जोडा'], ios: ['To install: tap Share in Safari, then Add to Home Screen.', 'इंस्टॉल के लिए: Safari में Share, फिर Add to Home Screen दबाएँ।', 'Install ke liye: Safari mein Share, phir Add to Home Screen dabayein.', 'इंस्टॉल करण्यासाठी: Safari मध्ये Share, मग Add to Home Screen दाबा.'],
   h6: ['6 hours', '6 घंटे', '6 ghante', '6 तास'], h15: ['15 hours', '15 घंटे', '15 ghante', '15 तास'], now: ['Now', 'अभी', 'Abhi', 'आत्ता'], ahead: ['Forecast, in {s}', 'पूर्वानुमान, {s} बाद', 'Forecast, {s} baad', 'अंदाज, {s} नंतर'], ago: ['Measured, {s} ago', 'असली रडार, {s} पहले', 'Asli radar, {s} pehle', 'खरे रडार, {s} आधी'], h: ['h', 'घं', 'h', 'ता'], min: ['min', 'मि', 'min', 'मि'],
   here0: ['Dry at your spot', 'आपके यहाँ सूखा', 'Aapke yahan sookha', 'तुमच्याकडे कोरडे'], here1: ['Light rain at your spot', 'आपके यहाँ हल्की बारिश', 'Aapke yahan halki baarish', 'तुमच्याकडे हलका पाऊस'], here2: ['Moderate rain at your spot', 'आपके यहाँ अच्छी बारिश', 'Aapke yahan achhi baarish', 'तुमच्याकडे मध्यम पाऊस'], here3: ['Heavy rain at your spot', 'आपके यहाँ तेज़ बारिश', 'Aapke yahan tez baarish', 'तुमच्याकडे जोरदार पाऊस'], here4: ['Very heavy rain at your spot', 'आपके यहाँ बहुत तेज़ बारिश', 'Aapke yahan bahut tez baarish', 'तुमच्याकडे अति जोरदार पाऊस'],
   light: ['Light', 'हल्की', 'Halki', 'हलका'], moderate: ['Moderate', 'मध्यम', 'Medium', 'मध्यम'], heavy: ['Heavy', 'तेज़', 'Tez', 'जोरदार'], lowC: ['Low clouds', 'नीचे बादल', 'Neeche baadal', 'खालचे ढग'], highC: ['High storm clouds', 'ऊँचे तूफानी बादल', 'Oonche toofani baadal', 'उंच वादळी ढग'],
-  n_radar: ['rain radar', 'बारिश का रडार', 'baarish ka radar', 'पावसाचे रडार'], n_ir: ['clouds', 'बादल', 'baadal', 'ढग'], n_both: ['clouds and rain', 'बादल और बारिश', 'baadal aur baarish', 'ढग आणि पाऊस'], n_geo: ['satellite view', 'सैटेलाइट व्यू', 'satellite view', 'सॅटेलाइट व्ह्यू'],
+  n_radar: ['rain radar', 'बारिश का रडार', 'baarish ka radar', 'पावसाचे रडार'], n_ir: ['clouds', 'बादल', 'baadal', 'ढग'], n_geo: ['satellite view', 'सैटेलाइट व्यू', 'satellite view', 'सॅटेलाइट व्ह्यू'],
   loading: ['Loading {what}', '{what} लोड हो रहा है', '{what} load ho raha hai', '{what} लोड होत आहे'], finding: ['Finding the latest images', 'ताज़ा तस्वीरें ढूँढ रहे हैं', 'Taaza images dhoondh rahe hain', 'ताजी चित्रे शोधत आहोत'], frames: ['{n} of {total} frames', '{total} में से {n} फ्रेम', '{total} mein se {n} frames', '{total} पैकी {n} फ्रेम'], rest: ['Playing while the rest loads, {pct}%', 'बाकी लोड हो रहा है, {pct}%', 'Baaki load ho raha hai, {pct}%', 'बाकीचे लोड होत आहे, {pct}%'],
   feedDown: ['The {what} feed is not answering', '{what} अभी नहीं मिल रहा', '{what} abhi nahi mil raha', '{what} सध्या मिळत नाही'], feedDown2: ['Try again in a minute, or pick another layer.', 'एक मिनट बाद फिर कोशिश करें, या दूसरी लेयर चुनें।', 'Ek minute baad phir try karein, ya doosri layer chunein.', 'एका मिनिटाने पुन्हा प्रयत्न करा, किंवा दुसरा लेयर निवडा.'], noCover: ['No {what} for this part of the world', 'इस इलाके के लिए {what} उपलब्ध नहीं', 'Is ilaake ke liye {what} available nahi', 'या भागासाठी {what} उपलब्ध नाही'], noCover2: ['Rain and Clouds both work here.', 'यहाँ बारिश और बादल दोनों चलते हैं।', 'Yahan Baarish aur Baadal dono chalte hain.', 'इथे पाऊस आणि ढग दोन्ही चालतात.'], again: ['Try again', 'फिर कोशिश करें', 'Phir try karein', 'पुन्हा प्रयत्न करा'],
   noteWorld: ['Future rain is less detailed outside the US', 'अमेरिका के बाहर आगे की बारिश कम बारीकी से दिखती है', 'US ke bahar aage ki baarish kam detail mein dikhti hai', 'अमेरिकेबाहेर पुढचा पाऊस कमी बारकाईने दिसतो'], noteHour: ['Satellite pictures here are about an hour old', 'यहाँ की सैटेलाइट तस्वीरें करीब एक घंटा पुरानी हैं', 'Yahan ki satellite images kareeb ek ghanta purani hain', 'इथली सॅटेलाइट चित्रे सुमारे एक तास जुनी आहेत'],
@@ -49,6 +49,7 @@ const WORDS = {
   'w_Sunny': ['Sunny', 'धूप', 'Dhoop', 'ऊन'], 'w_Mostly sunny': ['Mostly sunny', 'ज़्यादातर धूप', 'Zyadatar dhoop', 'बहुतेक ऊन'], 'w_Partly cloudy': ['Partly cloudy', 'थोड़े बादल', 'Thode baadal', 'थोडे ढग'], 'w_Cloudy': ['Cloudy', 'बादल', 'Baadal', 'ढगाळ'], 'w_Fog': ['Fog', 'कोहरा', 'Kohra', 'धुके'], 'w_Drizzle': ['Drizzle', 'फुहार', 'Phuhaar', 'रिमझिम'], 'w_Rain': ['Rain', 'बारिश', 'Baarish', 'पाऊस'], 'w_Snow': ['Snow', 'बर्फबारी', 'Barfbaari', 'बर्फवृष्टी'], 'w_Rain showers': ['Rain showers', 'बौछारें', 'Bauchhaarein', 'पावसाच्या सरी'], 'w_Snow showers': ['Snow showers', 'बर्फ की बौछारें', 'Barf ki bauchhaarein', 'बर्फाच्या सरी'], 'w_Thunderstorms': ['Thunderstorms', 'गरज के साथ बारिश', 'Garaj ke saath baarish', 'मेघगर्जनेसह पाऊस'],
   chance: ['Chance of rain', 'बारिश की संभावना', 'Baarish ka chance', 'पावसाची शक्यता'], chanceAmt: ['Rain chance, {a}', 'संभावना, {a}', 'Chance, {a}', 'शक्यता, {a}'], subChance: ['Chance peaks at {p}%.', 'सबसे ज़्यादा संभावना {p}%।', 'Sabse zyada chance {p}%.', 'सर्वाधिक शक्यता {p}%.'], subSmall: ['Small chance of a shower in the next few hours, up to {p}%.', 'अगले कुछ घंटों में हल्की फुहार की थोड़ी संभावना, {p}% तक।', 'Agle kuch ghanton mein halki phuhaar ka thoda chance, {p}% tak.', 'पुढच्या काही तासांत हलक्या सरीची थोडी शक्यता, {p}% पर्यंत.'],
   photoMix: ['Live clouds over a sharper, older ground photo', 'ताज़ा बादल, नीचे ज़मीन की पुरानी साफ़ तस्वीर', 'Taaza baadal, neeche zameen ki purani saaf photo', 'ताजे ढग, खाली जमिनीचा जुना स्पष्ट फोटो'],
+  noteCloud: ['Future clouds are a rough forecast', 'आगे के बादल मोटा अनुमान हैं', 'Aage ke baadal mota andaaza hain', 'पुढचे ढग हा ढोबळ अंदाज आहे'],
   nightMix: ['Tonight’s clouds over a map of city lights', 'आज रात के बादल, नीचे शहरों की रोशनी', 'Aaj raat ke baadal, neeche shehron ki roshni', 'आज रात्रीचे ढग, खाली शहरांचे दिवे'],
   dryUntilT: ['No rain until about {t}', '{t} तक बारिश नहीं', '{t} tak baarish nahi', '{t} पर्यंत पाऊस नाही'], tmrw: ['{t} tomorrow', 'कल {t}', 'kal {t}', 'उद्या {t}'], dry2: ['No rain expected today or tomorrow', 'आज और कल बारिश के आसार नहीं', 'Aaj aur kal baarish ke aasaar nahi', 'आज आणि उद्या पावसाची शक्यता नाही'],
   wetUntil: ['Raining until about {t}', 'करीब {t} तक बारिश होगी', 'Kareeb {t} tak baarish hogi', 'साधारण {t} पर्यंत पाऊस राहील'], wetLong: ['Rain on and off through tomorrow', 'कल तक रुक-रुक कर बारिश', 'Kal tak ruk-ruk kar baarish', 'उद्यापर्यंत अधूनमधून पाऊस'],
@@ -80,7 +81,7 @@ async function getJSON(u, tries = 3) {
 /* ---------- Base map ---------- */
 const map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 11, worldCopyJump: true, zoomSnap: .5 }).setView([34.05, -118.24], 8);
 // Only credit the sources on screen, so the line stays short.
-function credit() { const sat = mode !== 'radar', a = ['<a href="https://leafletjs.com">Leaflet</a>', 'Esri']; if (mode === 'radar' || mode === 'both') a.push(zone() === 'us' ? 'Radar: NOAA, Iowa Mesonet' : '<a href="https://www.rainviewer.com/">Weather data by RainViewer</a>'); if (sat) a.push(METEO[side()] ? `Contains modified EUMETSAT Meteosat data ${new Date().getFullYear()}` : 'NASA GIBS'); if (ground() === 'night' && METEO[side()]) a.push('NASA Black Marble'); a.push('<a href="https://open-meteo.com/">Open-Meteo</a>'); map.attributionControl.setPrefix(a.join(' · ')); }
+function credit() { const sat = mode !== 'radar', a = ['<a href="https://leafletjs.com">Leaflet</a>', 'Esri']; if (mode === 'radar') a.push(zone() === 'us' ? 'Radar: NOAA, Iowa Mesonet' : '<a href="https://www.rainviewer.com/">Weather data by RainViewer</a>'); if (sat) a.push(METEO[side()] ? `Contains modified EUMETSAT Meteosat data ${new Date().getFullYear()}` : 'NASA GIBS'); if (ground() === 'night' && METEO[side()]) a.push('NASA Black Marble'); a.push('<a href="https://open-meteo.com/">Open-Meteo</a>'); map.attributionControl.setPrefix(a.join(' · ')); }
 L.control.zoom({ position: 'topright' }).addTo(map);
 [['weather', 350], ['roads', 370], ['labels', 440]].forEach(([n, z]) => { const p = map.createPane(n); p.style.zIndex = z; p.style.pointerEvents = 'none'; });
 const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
@@ -135,6 +136,21 @@ const workerSource = () => {
     }
     return out;
   }
+  // The same idea for cloud pictures: move the last one along for an hour, then fade into the model's cloud cover.
+  function drift(model, W, H, b) {
+    const L = full.get(b.last), A = low.get(b.prev), B = low.get(b.last); if (!L || !A || !B || L.length !== model.length) return model;
+    const k = b.prev + '-' + b.last; if (!moves.has(k)) moves.set(k, motion(A, B, b.reach)); const { bw, bh, f } = moves.get(k), out = new Uint8Array(model.length), s = b.lead / b.gap, t = Math.min(1, Math.max(0, (b.lead - 60) / 160)), wm = t * t * (3 - 2 * t);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const gx = Math.min(bw - 1, Math.max(0, x / W * bw - .5)), gy = Math.min(bh - 1, Math.max(0, y / H * bh - .5)), i = Math.min(bw - 2, gx | 0), j = Math.min(bh - 2, gy | 0), p = gx - i, q = gy - j, o = (j * bw + i) * 2, e = o + bw * 2, n = (y * W + x) * 4;
+      const X = x - ((f[o] * (1 - p) + f[o + 2] * p) * (1 - q) + (f[e] * (1 - p) + f[e + 2] * p) * q) * W * s, Y = y - ((f[o + 1] * (1 - p) + f[o + 3] * p) * (1 - q) + (f[e + 1] * (1 - p) + f[e + 3] * p) * q) * H * s, a = Math.floor(X), c = Math.floor(Y);
+      if (a < 0 || c < 0 || a >= W - 1 || c >= H - 1) { for (let u = 0; u < 4; u++) out[n + u] = model[n + u]; continue; }
+      const z = (c * W + a) * 4, g = X - a, h = Y - c, w = (1 - wm) * Math.min(1, Math.min(X, Y, W - 1 - X, H - 1 - Y) / 60);
+      const px = u => (L[z + u] * (1 - g) + L[z + 4 + u] * g) * (1 - h) + (L[z + W * 4 + u] * (1 - g) + L[z + W * 4 + 4 + u] * g) * h, r = px(0), v = px(1), l = px(2), pale = Math.min(1, wm * 4) * Math.min(1, (Math.max(r, v, l) - Math.min(r, v, l)) / 50); // storm colors turn white as certainty drops
+      out[n] = (r + (245 - r) * pale) * w + model[n] * (1 - w); out[n + 1] = (v + (245 - v) * pale) * w + model[n + 1] * (1 - w); out[n + 2] = (l + (245 - l) * pale) * w + model[n + 2] * (1 - w); out[n + 3] = px(3) * w + model[n + 3] * (1 - w);
+    }
+    return out;
+  }
+  const halveSky = (d, lo, W, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * 2 * W + x * 2) * 4, r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); lo[y * w + x] = mx - mn < 40 ? mx * .5 : b === mx ? 135 : 165 + r * .35; } };
   // Average intensity right around one spot, for each frame asked for, plus whether radar sees anything nearby.
   function probe(m) {
     const at = (L, R) => { const x = Math.round(m.x * L.w), y = Math.round(m.y * L.h); let s = 0, n = 0, mx = 0; for (let j = y - R; j <= y + R; j++) for (let i = x - R; i <= x + R; i++) if (i >= 0 && j >= 0 && i < L.w && j < L.h) { const v = L.a[j * L.w + i]; s += v; n++; if (v > mx) mx = v; } return [n ? s / n : 0, mx]; };
@@ -148,7 +164,7 @@ const workerSource = () => {
     const d = c.getImageData(0, 0, W, H).data, n = W * H, w = W / 2, h = H / 2, lo = new Uint8Array(w * h); let out;
     if (m.sat) {
       out = new Uint8Array(d.buffer);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * 2 * W + x * 2) * 4, r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); lo[y * w + x] = mx - mn < 40 ? mx * .5 : b === mx ? 135 : 165 + r * .35; }
+      halveSky(out, lo, W, w, h); if (m.keep) full.set(m.id, out.slice());
     } else {
       out = new Uint8Array(n);
       for (let i = 0, j = 0; i < n; i++, j += 4) if (d[j + 3]) out[i] = dbz(d[j] << 16 | d[j + 1] << 8 | d[j + 2], m.world);
@@ -161,16 +177,18 @@ const workerSource = () => {
   }
   // Outside the US the future comes as forecast values on a grid. Spread them smoothly over the same pixels.
   function field(m) {
-    const W = m.cols * 256, H = m.rows * 256, w = W / 2, h = H / 2, { nx, ny, box, v } = m, lo = new Uint8Array(w * h), out = new Uint8Array(W * H), g = (i, j) => v[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))];
+    const W = m.cols * 256, H = m.rows * 256, w = W / 2, h = H / 2, { nx, ny, box, v } = m, lo = new Uint8Array(w * h), sky = m.sky, out = new Uint8Array(W * H * (sky ? 4 : 1)), g = (i, j) => v[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))];
     const B = t => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
     for (let y = 0; y < h; y++) {
       const gy = (y * 2 + 1 - box[1]) / (box[3] - box[1]) * (ny - 1), j = Math.floor(gy), by = B(gy - j);
       for (let x = 0; x < w; x++) {
         const gx = (x * 2 + 1 - box[0]) / (box[2] - box[0]) * (nx - 1), i = Math.floor(gx), edge = Math.min(1, Math.max(0, 1 + Math.min(gx, nx - 1 - gx, gy, ny - 1 - gy) * 1.5)); if (!edge) continue;
         const bx = B(gx - i); let s = 0; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) s += by[b] * bx[a] * g(i + a - 1, j + b - 1);
+        if (sky) { const c = 255 * (sky[0] * .9 + (sky[1] - sky[0] * .9) * .92 * Math.max(0, s) ** 1.35), al = 255 * edge; for (const o of [y * 2 * W + x * 2, y * 2 * W + x * 2 + 1, (y * 2 + 1) * W + x * 2, (y * 2 + 1) * W + x * 2 + 1]) { out[o * 4] = out[o * 4 + 1] = out[o * 4 + 2] = c; out[o * 4 + 3] = al; } continue; }
         const q = Math.min(255, Math.max(0, s * 3.6 * edge)); lo[y * w + x] = q; const o = y * 2 * W + x * 2; out[o] = out[o + 1] = out[o + W] = out[o + W + 1] = q;
       }
     }
+    if (sky) { const res = m.blend ? drift(out, W, H, m.blend) : out; halveSky(res, lo, W, w, h); low.set(m.id, { a: lo, w, h }); postMessage({ id: m.id, W, H, sat: true, buf: res.buffer }, [res.buffer]); return; }
     let res = out; if (m.blend) { res = nowcast(soften(out, W, H), W, H, m.blend); halve(res, lo, W, w, h); }
     low.set(m.id, { a: lo, w, h }); postMessage({ id: m.id, W, H, sat: false, buf: res.buffer }, [res.buffer]);
   }
@@ -308,6 +326,12 @@ function modelRun() {
   if (!runAsk || Date.now() - runAsk.at > 5 * MIN) runAsk = { at: Date.now(), p: Promise.any(['https://mesonet.agron.iastate.edu/', 'https://iem.weather.im/'].map(h => getJSON(h + RUN, 2))).then(j => Date.parse(j.model_init_utc)).catch(() => { runAsk = null; return null; }) };
   return runAsk.p;
 }
+// Past cloud pictures, then forecast steps: every half hour while the clouds are moved along, hourly after that.
+function skyTimes(list, now, hours) {
+  const L = list.length && list[list.length - 1].t, end = now + hours * HR, a = [...list]; if (!L || !hours) return a;
+  for (let t = L + 30 * MIN; t <= Math.min(end, L + 210 * MIN); t += 30 * MIN) a.push({ t, future: true, grid: true });
+  for (let t = Math.ceil((L + 240 * MIN) / HR) * HR; t <= end + 30 * MIN; t += HR) a.push({ t, future: true, grid: true }); return a;
+}
 async function findSets(m, hours) {
   const now = Date.now(), world = zone() === 'world';
   if (m === 'radar') {
@@ -318,15 +342,14 @@ async function findSets(m, hours) {
   const note = !list[0] || !list[0].one ? '' : 'noteHour', fine = METEO[side()] === METEO.Europe ? 7 : 6;
   if (under) return { note, sets: [{ sat: true, veil: true, white: true, op: .95, max: fine, list }] };
   if (m === 'geo') return { note, sets: [{ sat: true, op: 1, max: 7, list }] };
-  const s = [{ sat: true, veil: true, op: m === 'both' ? .8 : .95, max: fine, list }];
-  if (m === 'both') s.push({ sat: false, op: .92, list: world ? await worldTimes(now, 0) : radarTimes(now, null, 0) });
-  return { note, sets: s };
+  const s = [{ sat: true, veil: true, op: .95, max: fine, sky: true, list: skyTimes(list.slice(-19), now, hours) }];
+  return { note: hours ? 'noteCloud' : note, sets: s };
 }
 
 /* A view is one layer with all its frames. Finished views stay in memory so switching back is instant. */
 const views = new Map();
 let V = null, staged = null, warmed = false, noCover = false, asked = '';
-const viewKey = () => mode === 'radar' ? 'radar' + ahead + zone() : mode + side() + zone() + (ground() || '');
+const viewKey = () => mode === 'radar' ? 'radar' + ahead + zone() : mode + (mode === 'ir' ? ahead : '') + side() + zone() + (ground() || '');
 function bounds(s, hi) { const z = cl(Math.ceil(map.getZoom()) - (hi ? 1 : 2), 4, Math.min(7, s.max || 7)); return { z, a: map.project(map.containerPointToLatLng([0, 0]), z), b: map.project(map.containerPointToLatLng(map.getSize()), z) }; }
 const covers = v => v.tracks.every(t => { const n = bounds(t.set, v.hi); return t.z === n.z && n.a.x >= t.x * 256 && n.a.y >= t.y * 256 && n.b.x <= (t.x + t.cols) * 256 && n.b.y <= (t.y + t.rows) * 256 && (!t.box || n.a.x >= t.x * 256 + t.box[0] && n.a.y >= t.y * 256 + t.box[1] && n.b.x <= t.x * 256 + t.box[2] && n.b.y <= t.y * 256 + t.box[3]); });
 function makeView(key, found, made, hi) {
@@ -335,14 +358,14 @@ function makeView(key, found, made, hi) {
   v.tracks = sets.map(set => {
     const { z, a, b } = bounds(set, hi), px = (b.x - a.x) * .12, py = (b.y - a.y) * .12, x = Math.floor((a.x - px) / 256), y = Math.floor((a.y - py) / 256), cols = Math.floor((b.x + px) / 256) - x + 1, rows = Math.floor((b.y + py) / 256) - y + 1;
     const t = { z, x, y, cols, rows, sat: set.sat, op: set.op, set, view: v }; if (set.list.some(f => f.grid)) { const gx = (b.x - a.x) * .1, gy = (b.y - a.y) * .1; t.box = [Math.max(0, a.x - gx - x * 256), Math.max(0, a.y - gy - y * 256), Math.min(cols * 256, b.x + gx - x * 256), Math.min(rows * 256, b.y + gy - y * 256)]; }
-    t.frames = set.list.map(f => ({ ...f, id: uid++, track: t })); t.frames.forEach(f => byId.set(f.id, f)); if (!set.sat) plan(t); return t;
+    t.frames = set.list.map(f => ({ ...f, id: uid++, track: t })); t.frames.forEach(f => byId.set(f.id, f)); if (!set.sat || set.sky) plan(t); return t;
   });
   return v;
 }
 // Mark the newest radar frame, one from about 30 minutes earlier, and the forecast frames they will steer.
 function plan(t) {
   const past = t.frames.filter(f => !f.future), L = past[past.length - 1]; if (past.length < 3) return; const P = past.reduce((a, f) => Math.abs(L.t - 30 * MIN - f.t) < Math.abs(L.t - 30 * MIN - a.t) ? f : a), gap = (L.t - P.t) / MIN, km = 156.5 * .83 / 2 ** t.z * 2; t.last = L; L.keep = true;
-  t.frames.filter(f => f.future && f.t < L.t + 150 * MIN).forEach(f => { f.needs = [L, P]; f.blend = { last: L.id, prev: P.id, gap, lead: (f.t - L.t) / MIN, reach: gap / 60 * 120 / km + 1 }; });
+  t.frames.filter(f => f.future && f.t < L.t + (t.sat ? 220 : 150) * MIN).forEach(f => { f.needs = [L, P]; f.blend = { last: L.id, prev: P.id, gap, lead: (f.t - L.t) / MIN, reach: gap / 60 * 120 / km + 1 }; });
 }
 function dropStaged() { if (staged) { freeView(staged); staged = null; } }
 // Respect slow or metered connections: skip the extra detail and background loading.
@@ -350,7 +373,7 @@ const slow = () => { const c = navigator.connection; return !!c && (c.saveData |
 // Once the quick version is playing, load the same view at twice the detail and swap it in.
 function sharpen() {
   if (V && slow()) { V.sharp = true; return; }
-  if (!V || V.hi || V.sharp || staged || mode === 'both' || document.visibilityState !== 'visible') return; V.sharp = true; const n = bounds(V.tracks[0].set, true); if (n.z === V.tracks[0].z || (n.b.x - n.a.x) * (n.b.y - n.a.y) > (V.tracks[0].sat ? 9.6e6 / V.tracks[0].frames.length : 1.7e6)) return;
+  if (!V || V.hi || V.sharp || staged || document.visibilityState !== 'visible') return; V.sharp = true; const n = bounds(V.tracks[0].set, true); if (n.z === V.tracks[0].z || (n.b.x - n.a.x) * (n.b.y - n.a.y) > (V.tracks[0].sat ? 9.6e6 / V.tracks[0].frames.length : 1.7e6)) return;
   const v = makeView(V.key, V.found, V.made, true); if (v) { staged = v; enqueue(v); }
 }
 function freeView(v) {
@@ -360,8 +383,8 @@ function freeView(v) {
 }
 function activate(v, keep) {
   const old = views.get(v.key); if (old && old !== v) freeView(old); views.set(v.key, v); V = v; tracks = v.tracks; t0 = v.t0; t1 = v.t1;
-  if (!keep || cur < t0 || cur > t1) cur = v.key.startsWith('radar') ? cl(Date.now() - 30 * MIN, t0, t1) : t0;
-  hold = 0; fade = 1; lastClock = ''; $('range').hidden = mode !== 'radar'; ticks(); legend(); enqueue(v); progress(); dirty = true;
+  if (!keep || cur < t0 || cur > t1) cur = v.t1 > Date.now() + HR ? cl(Date.now() - 30 * MIN, t0, t1) : t0;
+  hold = 0; fade = 1; lastClock = ''; $('range').hidden = mode === 'geo'; ticks(); legend(); enqueue(v); progress(); dirty = true;
 }
 async function refresh(silent, keep = silent) {
   if (!gl) return; const id = ++build, key = viewKey(), have = views.get(key); dropStaged(); asked = key; setTheme($('themeS').value, ground()); credit(); legend(); if (!silent) noCover = failed = false;
@@ -383,15 +406,20 @@ function coarse(t) { const x = Math.floor(t.x / 2), y = Math.floor(t.y / 2); ret
 const urlsFor = (f, t) => { if (f.one) return [whole(f.url, t)]; const u = []; for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.cols; c++) u.push(f.url.replace('{z}', t.z).replace('{x}', t.x + c).replace('{y}', t.y + r)); return u; };
 // Rain forecast on a grid of points across the view, turned into the same intensity scale that radar uses.
 const NX = 13, NY = 9;
+const spanOf = t => t.set.list[0].one ? [.2, .78] : [.58, 1];
 function gridFor(t) {
   return t.ask ||= (async () => {
     const pts = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) pts.push(map.unproject([t.x * 256 + t.box[0] + (t.box[2] - t.box[0]) * i / (NX - 1), t.y * 256 + t.box[1] + (t.box[3] - t.box[1]) * j / (NY - 1)], t.z).wrap());
+    if (t.set.sky) { // High clouds look brightest from space, low ones faintest.
+      const d = await getJSON(`https://api.open-meteo.com/v1/forecast?timeformat=unixtime&latitude=${pts.map(p => p.lat.toFixed(2))}&longitude=${pts.map(p => p.lng.toFixed(2))}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&past_hours=2&forecast_hours=19`), at = d[0].hourly.time, c = d.map(({ hourly: h }) => at.map((_, k) => 1 - (1 - (h.cloud_cover_high[k] || 0) / 100) * (1 - .7 * (h.cloud_cover_mid[k] || 0) / 100) * (1 - .35 * (h.cloud_cover_low[k] || 0) / 100)));
+      return t => { const x = (t / 1000 - at[0]) / 3600, k = cl(Math.floor(x), 0, at.length - 2), q = cl(x - k, 0, 1); return x < -1 || x > at.length ? null : Float32Array.from(c, p => p[k] * (1 - q) + p[k + 1] * q); };
+    }
     const d = await getJSON(`https://api.open-meteo.com/v1/forecast?timeformat=unixtime&latitude=${pts.map(p => p.lat.toFixed(2))}&longitude=${pts.map(p => p.lng.toFixed(2))}&hourly=precipitation&past_hours=2&forecast_hours=19&models=${BLEND}`), at = d[0].hourly.time; d.forEach((x, i) => { const b = blend(x.hourly, fitFor(pts[i].lat, pts[i].lng) === 'india' ? 'india' : 'world'); x.mm = b.map(c => c ? c.soft : 0); });
     // Hourly totals belong to the middle of their hour, so read between the two nearest middles.
     return t => { const x = (t / 1000 - at[0]) / 3600 + .5, k = cl(Math.floor(x), 0, at.length - 2), q = cl(x - k, 0, 1); return x < -1 || x > at.length ? null : Float32Array.from(d, p => { const mm = (p.mm[k] || 0) * (1 - q) + (p.mm[k + 1] || 0) * q; return mm < .05 ? 0 : Math.max(0, 10 * Math.log10(200 * mm ** 1.6)); }); };
   })();
 }
-async function sendGrid(f, t) { let v = null; try { v = (await gridFor(t))(f.t); } catch (e) { } if (!byId.has(f.id)) return; if (v) worker.postMessage({ id: f.id, cols: t.cols, rows: t.rows, box: t.box, nx: NX, ny: NY, v, blend: f.blend }); else worker.onmessage({ data: { id: f.id, dead: true } }); }
+async function sendGrid(f, t) { let v = null; try { v = (await gridFor(t))(f.t); } catch (e) { } if (!byId.has(f.id)) return; if (v) worker.postMessage({ id: f.id, cols: t.cols, rows: t.rows, box: t.box, nx: NX, ny: NY, v, blend: f.blend, sky: t.set.sky && spanOf(t) }); else worker.onmessage({ data: { id: f.id, dead: true } }); }
 function pump() { while (inflight < 8 && queue.length) { const q = queue.findIndex(f => !f.needs || f.needs.every(done)); if (q < 0) return; const f = queue.splice(q, 1)[0], t = f.track, c = half(f, t) ? coarse(t) : null; f.sent = true; inflight++; if (f.grid) sendGrid(f, t); else worker.postMessage({ id: f.id, urls: urlsFor(f, c || t), cols: t.cols, rows: t.rows, sat: t.sat, world: f.world, keep: f.keep, blend: f.blend, up: c && { cols: c.cols, dx: t.x - c.x * 2, dy: t.y - c.y * 2 } }); } }
 worker.onmessage = e => {
   const m = e.data; if (m.probe) { measured(m); return; }
@@ -435,7 +463,7 @@ function draw() {
     const p = map.project(map.containerPointToLatLng([0, 0]), t.z), q = map.project(map.containerPointToLatLng(s), t.z), w = t.cols * 256, h = t.rows * 256;
     [a.tex, b.tex, fl, lut].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     gl.uniform4f(U.box, (p.x - t.x * 256) / w, (p.y - t.y * 256) / h, (q.x - t.x * 256) / w, (q.y - t.y * 256) / h);
-    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); { const e = mode === 'geo' ? sun(cur, middle().la, middle().lo) : 90; gl.uniform1f(U.close, t.set.veil ? +!!t.set.white : cl((map.getZoom() - 8) / .5, 0, 1)); gl.uniform1f(U.dark, cl((4 - e) / 8, 0, 1)); } gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(t.set.white ? ground() === 'night' ? [.62, .68, .8] : [1, 1, 1] : document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); { const e = mode === 'geo' ? sun(cur, middle().la, middle().lo) : 90; gl.uniform1f(U.close, t.set.veil ? +!!t.set.white : cl((map.getZoom() - 8) / .5, 0, 1)); gl.uniform1f(U.dark, cl((4 - e) / 8, 0, 1)); } gl.uniform2f(U.span, ...spanOf(t)); gl.uniform3f(U.ink, ...(t.set.white ? ground() === 'night' ? [.62, .68, .8] : [1, 1, 1] : document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
 }
 map.on('zoomstart', () => glc.style.opacity = 0).on('zoomend', () => { glc.style.opacity = 1; region(); dirty = true; }).on('moveend', () => region()).on('move resize', () => dirty = true);

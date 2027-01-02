@@ -15,7 +15,7 @@ No account, API key, build step or server is needed.
 ## What it does
 
 - **Rain:** measured radar, then forecast radar, on one timeline.
-- **Clouds and Satellite:** satellite views of the past few hours, plus a combined clouds and rain view.
+- **Clouds and Satellite:** satellite views of the past few hours. Clouds also runs forward 6 or 15 hours: the latest picture keeps moving along its recent path for about an hour, then fades into forecast cloud cover. Treat that part as a rough guide.
 - **Your location:** if you allow it, the map opens where you are. Otherwise it opens in Los Angeles.
 - **Any city:** search by city, city and state or country, or postal code (US, India, UK, Canada, Australia, Japan and most of Europe), or click anywhere on the map.
 - **My places:** save up to 12 places and see the temperature and next rain for each one at a glance.
