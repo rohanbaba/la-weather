@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Live rain radar and forecast for your city, anywhere. Free, no sign-up.">
 <meta name="twitter:image" content="https://rohanbaba.github.io/rimjhim/share-storm.jpg">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=fb76474e">
+<link rel="stylesheet" href="style.css?v=47c9e951">
 </head>
 <body>
 <main id="stage">
@@ -49,7 +49,7 @@
         <button id="install" hidden data-t="install">Add to home screen</button><p id="iosTip" class="dim" hidden data-t="ios"></p>
       </div></details>
   </div>
-  <div id="legend"></div>
+  <div id="notes"><div id="legend"></div><div id="status" aria-live="polite"></div></div>
 
   <section id="dock" aria-label="Timeline">
     <button id="play" aria-label="Pause"></button>
@@ -62,7 +62,6 @@
     </div>
   </section>
   <div id="loading"><i class="spin" aria-hidden="true"></i><div><b id="loadT" aria-live="polite">Loading rain radar</b><span id="loadN">Finding the latest images</span></div><div class="lb"><i id="loadB"></i></div><button id="loadR" hidden data-t="again">Try again</button></div>
-  <div id="status" aria-live="polite"></div>
   <div id="offline" hidden><h2>Live feeds can't load here</h2><p>This view blocks outside weather data. Open the page in a normal browser tab with internet on.</p><button id="retry">Try again</button></div>
 </main>
 
@@ -86,6 +85,6 @@
   <footer class="dim"><p data-t="foot1"></p><p data-t="foot2"></p></footer></div>
 </aside>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js?v=b49230c2"></script>
+<script src="app.js?v=31ca0e01"></script>
 </body>
 </html>

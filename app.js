@@ -383,7 +383,9 @@ function freeView(v) {
   const gone = new Set(ids); flows.forEach((f, k) => { if (gone.has(+k.split('-')[0])) { if (f.tex) gl.deleteTexture(f.tex); flows.delete(k); } }); worker.postMessage({ drop: ids });
 }
 function activate(v, keep) {
-  const old = views.get(v.key); if (old && old !== v) freeView(old); views.set(v.key, v); V = v; tracks = v.tracks; t0 = v.t0; t1 = v.t1;
+  const old = views.get(v.key); if (old && old !== v) freeView(old); views.delete(v.key); views.set(v.key, v); V = v;
+  while (views.size > 4) { const [k, x] = views.entries().next().value; views.delete(k); freeView(x); } // keep only the last few layers in memory
+  tracks = v.tracks; t0 = v.t0; t1 = v.t1;
   if (!keep || cur < t0 || cur > t1) cur = v.t1 > Date.now() + HR ? cl(Date.now() - 30 * MIN, t0, t1) : t0;
   hold = 0; fade = 1; lastClock = ''; $('range').hidden = mode === 'geo'; ticks(); legend(); enqueue(v); progress(); dirty = true;
 }
