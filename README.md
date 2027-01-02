@@ -8,7 +8,7 @@
 
 A live rain map for anywhere in the world. It plays the last 2 hours of measured radar, then runs straight into a rain forecast for the next 6 or 15 hours, with smooth motion between frames. In English, Hindi and Hinglish.
 
-![The map showing forecast rain over Southern California, with a timeline and a local forecast panel](screenshot.png)
+![The map showing rain moving through Northern California, with a timeline and a local forecast panel](screenshot.png)
 
 No account, API key, build step or server is needed.
 
