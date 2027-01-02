@@ -89,6 +89,10 @@ Outside the US there is no free forecast radar, so later hours are drawn from fo
 
 One finger scrolls the page and two fingers move the map, so the map never traps you. The pin moves with a tap.
 
+## What Photo mode shows
+
+Weather satellites see about 1 to 3 kilometers per pixel, which looks soft up close. Zoomed out, Photo shows their picture as it is. Zoomed in, it keeps only the clouds from that picture and draws them over Esri's sharp ground imagery, which is older. Clouds are picked out by brightness, so snow and very bright ground can look like cloud, and thin cloud can be missed.
+
 ## Made for India too
 
 - Visitors whose device is set to Indian time start in Mumbai, unless they share their location.

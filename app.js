@@ -48,6 +48,7 @@ const WORDS = {
   foot2: ['Your places are saved only in this browser. Your location is rounded to about a kilometer and sent only to the weather and map services.', 'आपकी जगहें सिर्फ़ इसी ब्राउज़र में सेव होती हैं। आपकी लोकेशन करीब एक किलोमीटर तक गोल करके सिर्फ़ मौसम और नक्शे की सेवाओं को भेजी जाती है।', 'Aapki jagahein sirf isi browser mein save hoti hain. Aapki location kareeb ek kilometer tak round karke sirf weather aur map services ko bheji jaati hai.', 'तुमची ठिकाणे फक्त याच ब्राउझरमध्ये सेव्ह होतात. तुमचे लोकेशन सुमारे एक किलोमीटरपर्यंत गोल करून फक्त हवामान आणि नकाशा सेवांना पाठवले जाते.'],
   'w_Sunny': ['Sunny', 'धूप', 'Dhoop', 'ऊन'], 'w_Mostly sunny': ['Mostly sunny', 'ज़्यादातर धूप', 'Zyadatar dhoop', 'बहुतेक ऊन'], 'w_Partly cloudy': ['Partly cloudy', 'थोड़े बादल', 'Thode baadal', 'थोडे ढग'], 'w_Cloudy': ['Cloudy', 'बादल', 'Baadal', 'ढगाळ'], 'w_Fog': ['Fog', 'कोहरा', 'Kohra', 'धुके'], 'w_Drizzle': ['Drizzle', 'फुहार', 'Phuhaar', 'रिमझिम'], 'w_Rain': ['Rain', 'बारिश', 'Baarish', 'पाऊस'], 'w_Snow': ['Snow', 'बर्फबारी', 'Barfbaari', 'बर्फवृष्टी'], 'w_Rain showers': ['Rain showers', 'बौछारें', 'Bauchhaarein', 'पावसाच्या सरी'], 'w_Snow showers': ['Snow showers', 'बर्फ की बौछारें', 'Barf ki bauchhaarein', 'बर्फाच्या सरी'], 'w_Thunderstorms': ['Thunderstorms', 'गरज के साथ बारिश', 'Garaj ke saath baarish', 'मेघगर्जनेसह पाऊस'],
   chance: ['Chance of rain', 'बारिश की संभावना', 'Baarish ka chance', 'पावसाची शक्यता'], chanceAmt: ['Rain chance, {a}', 'संभावना, {a}', 'Chance, {a}', 'शक्यता, {a}'], subChance: ['Chance peaks at {p}%.', 'सबसे ज़्यादा संभावना {p}%।', 'Sabse zyada chance {p}%.', 'सर्वाधिक शक्यता {p}%.'], subSmall: ['Small chance of a shower in the next few hours, up to {p}%.', 'अगले कुछ घंटों में हल्की फुहार की थोड़ी संभावना, {p}% तक।', 'Agle kuch ghanton mein halki phuhaar ka thoda chance, {p}% tak.', 'पुढच्या काही तासांत हलक्या सरीची थोडी शक्यता, {p}% पर्यंत.'],
+  photoMix: ['Live clouds over a sharper, older ground photo', 'ताज़ा बादल, नीचे ज़मीन की पुरानी साफ़ तस्वीर', 'Taaza baadal, neeche zameen ki purani saaf photo', 'ताजे ढग, खाली जमिनीचा जुना स्पष्ट फोटो'],
   noteDay: ['Dark there now. Showing the last daylight', 'वहाँ अभी अंधेरा है। दिन की आखिरी तस्वीरें', 'Wahan abhi andhera hai. Din ki aakhri images', 'तिथे आत्ता अंधार आहे. दिवसाची शेवटची चित्रे'],
   dryUntilT: ['No rain until about {t}', '{t} तक बारिश नहीं', '{t} tak baarish nahi', '{t} पर्यंत पाऊस नाही'], tmrw: ['{t} tomorrow', 'कल {t}', 'kal {t}', 'उद्या {t}'], dry2: ['No rain expected today or tomorrow', 'आज और कल बारिश के आसार नहीं', 'Aaj aur kal baarish ke aasaar nahi', 'आज आणि उद्या पावसाची शक्यता नाही'],
   wetUntil: ['Raining until about {t}', 'करीब {t} तक बारिश होगी', 'Kareeb {t} tak baarish hogi', 'साधारण {t} पर्यंत पाऊस राहील'], wetLong: ['Rain on and off through tomorrow', 'कल तक रुक-रुक कर बारिश', 'Kal tak ruk-ruk kar baarish', 'उद्यापर्यंत अधूनमधून पाऊस'],
@@ -83,12 +84,14 @@ function credit() { const sat = mode !== 'radar', a = ['<a href="https://leaflet
 L.control.zoom({ position: 'topright' }).addTo(map);
 [['weather', 350], ['roads', 370], ['labels', 440]].forEach(([n, z]) => { const p = map.createPane(n); p.style.zIndex = z; p.style.pointerEvents = 'none'; });
 const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
-let bases = [], baseOK = false;
-function setTheme(t) {
-  bases.forEach(b => b.remove());
+let bases = [], baseOK = false, dressed = '';
+// Photo mode sits on sharp ground imagery without road lines, whatever map style is chosen.
+function setTheme(t, photo) {
+  const k = t + !!photo; if (k === dressed) return; dressed = k; bases.forEach(b => b.remove());
   document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
-  const [base, ref] = { dark: ['Canvas/World_Dark_Gray_Base', 'Canvas/World_Dark_Gray_Reference'], light: ['Canvas/World_Light_Gray_Base', 'Canvas/World_Light_Gray_Reference'], sat: ['World_Imagery', 'Reference/World_Boundaries_and_Places'] }[t];
+  const [base, ref] = { dark: ['Canvas/World_Dark_Gray_Base', 'Canvas/World_Dark_Gray_Reference'], light: ['Canvas/World_Light_Gray_Base', 'Canvas/World_Light_Gray_Reference'], sat: ['World_Imagery', 'Reference/World_Boundaries_and_Places'] }[photo ? 'sat' : t];
   bases = [L.tileLayer(esri(base), {}), L.tileLayer(esri('Reference/World_Transportation'), { pane: 'roads', opacity: t === 'light' ? .45 : .3 }), L.tileLayer(esri(ref), { pane: 'labels' })];
+  if (photo) bases.splice(1, 1);
   bases[0].on('tileload', () => { baseOK = true; $('offline').hidden = true; });
   bases.forEach(b => b.addTo(map)); drawChart(); dirty = true;
 }
@@ -223,7 +226,7 @@ if (gl) {
   uniform vec4 box; out vec2 uv; void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); uv=mix(box.xy,box.zw,p); gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1); }`));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
   precision highp float; precision highp sampler2D;
-  in vec2 uv; out vec4 o; uniform sampler2D A,B,F,P; uniform float k,op; uniform vec2 size; uniform bool sat, veil; uniform vec3 ink; uniform vec2 span;
+  in vec2 uv; out vec4 o; uniform sampler2D A,B,F,P; uniform float k,op; uniform vec2 size; uniform bool sat, veil; uniform vec3 ink; uniform vec2 span; uniform float close, dark;
   vec4 smoothTex(sampler2D t, vec2 c){ vec2 p=c*size-.5, f=fract(p); p-=f; vec2 q=1.-f, w0=q*q*q/6., w3=f*f*f/6., w1=2./3.-.5*f*f*(2.-f), w2=2./3.-.5*q*q*(2.-q);
     vec2 g0=w0+w1, g1=w2+w3, a=(p-.5+w1/g0)/size, b=(p+1.5+w3/g1)/size;
     return g0.y*(g0.x*texture(t,a)+g1.x*texture(t,vec2(b.x,a.y)))+g1.y*(g0.x*texture(t,vec2(a.x,b.y))+g1.x*texture(t,b)); }
@@ -231,9 +234,11 @@ if (gl) {
     vec2 f=texture(F,uv).rg; vec4 v=mix(smoothTex(A,uv-f*k),smoothTex(B,uv+f*(1.-k)),k);
     if(veil){ // Warm ground turns clear, clouds turn solid, and very cold storm tops keep their colors.
       float hi=max(v.r,max(v.g,v.b)), c=smoothstep(.1,.28,hi-min(v.r,min(v.g,v.b))), a=mix(smoothstep(span.x,span.y,hi),.95,c)*v.a*op; o=vec4(mix(ink*(.72+.28*hi),v.rgb,c)*a,a); }
-    else if(sat){ o=vec4(v.rgb*v.a,v.a)*op; } else { vec4 c=texture(P,vec2(v.r,.5)); o=vec4(c.rgb*c.a,c.a)*op; } }`));
+    else if(sat){ // Zoomed out, show the picture itself. Zoomed in, keep only its clouds, over the sharp ground below.
+      vec3 lit=min(pow(v.rgb,vec3(.82))*1.08,1.); float c=smoothstep(mix(.42,.24,dark),mix(.72,.52,dark),min(v.g,v.b));
+      vec4 clouds=vec4(mix(lit,vec3(1),.35)*c,c+(1.-c)*dark*.62); o=mix(vec4(lit,1),clouds,close)*v.a*op; } else { vec4 c=texture(P,vec2(v.r,.5)); o=vec4(c.rgb*c.a,c.a)*op; } }`));
   gl.linkProgram(prog); gl.useProgram(prog);
-  ['box', 'A', 'B', 'F', 'P', 'k', 'op', 'size', 'sat', 'veil', 'ink', 'span'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  ['box', 'A', 'B', 'F', 'P', 'k', 'op', 'size', 'sat', 'veil', 'ink', 'span', 'close', 'dark'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   ['A', 'B', 'F', 'P'].forEach((n, i) => gl.uniform1i(U[n], i));
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 }
@@ -354,7 +359,7 @@ function activate(v, keep) {
   hold = 0; fade = 1; lastClock = ''; $('range').hidden = mode !== 'radar'; ticks(); legend(); enqueue(v); progress(); dirty = true;
 }
 async function refresh(silent, keep = silent) {
-  if (!gl) return; const id = ++build, key = viewKey(), have = views.get(key); dropStaged(); asked = key; credit(); legend(); if (!silent) noCover = failed = false;
+  if (!gl) return; const id = ++build, key = viewKey(), have = views.get(key); dropStaged(); asked = key; setTheme($('themeS').value, mode === 'geo'); credit(); legend(); if (!silent) noCover = failed = false;
   if (!silent) { if (have && Date.now() - have.made < 12 * MIN && covers(have)) return activate(have, keep); tracks = []; V = null; dirty = true; progress(); legend(); }
   const found = await findSets(mode, ahead); if (id !== build) return;
   const v = makeView(key, found, Date.now());
@@ -425,7 +430,7 @@ function draw() {
     const p = map.project(map.containerPointToLatLng([0, 0]), t.z), q = map.project(map.containerPointToLatLng(s), t.z), w = t.cols * 256, h = t.rows * 256;
     [a.tex, b.tex, fl, lut].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     gl.uniform4f(U.box, (p.x - t.x * 256) / w, (p.y - t.y * 256) / h, (q.x - t.x * 256) / w, (q.y - t.y * 256) / h);
-    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); { const e = mode === 'geo' ? sun(cur, middle().la, middle().lo) : 90; gl.uniform1f(U.close, cl((map.getZoom() - 6) / 1.5, 0, 1)); gl.uniform1f(U.dark, cl((4 - e) / 8, 0, 1)); } gl.uniform2f(U.span, ...(t.set.list[0].one ? [.2, .78] : [.58, 1])); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
 }
 map.on('zoomstart', () => glc.style.opacity = 0).on('zoomend', () => { glc.style.opacity = 1; region(); dirty = true; }).on('moveend', () => region()).on('move resize', () => dirty = true);
@@ -443,7 +448,7 @@ function ticks() {
 const rainColor = r => r < .1 ? '#5ca8cd' : r < .3 ? '#34be6e' : r < .6 ? '#fadc32' : r < 1 ? '#ff9c20' : '#f03e28';
 function bars() { const k = $('bars'); k.textContent = ''; if (!near) return; near.time.forEach((s, i) => { const t = s * 1000, v = near.precipitation[i]; if (!v || t <= Date.now() || t - 15 * MIN < t0 || t > t1 + MIN) return; const rate = v * 4, e = el('i'); e.style.left = `calc(${pct(t - 15 * MIN)}% + 1px)`; e.style.width = `calc(${pct(t) - pct(t - 15 * MIN)}% - 2px)`; e.style.height = cl(Math.sqrt(rate / 1.2) * 100, 8, 100) + '%'; e.style.background = rainColor(rate); k.append(e); }); }
 function legend() {
-  const g = $('legend'), ir = mode === 'ir'; g.hidden = mode === 'geo'; g.textContent = ''; const i = el('i'), p = el('p');
+  const g = $('legend'), ir = mode === 'ir'; g.textContent = ''; g.hidden = mode === 'geo' && map.getZoom() < 7.5; if (mode === 'geo') { g.append(el('span', '', tr('photoMix'))); return; } const i = el('i'), p = el('p');
   i.style.background = `linear-gradient(90deg,${(ir ? METEO[side()] ? ['transparent', '#8d9aa3', '#fff'] : ['transparent', '#c9d1d6', '#fff', '#00c8f0', '#0a2bb0', '#00e600', '#ffee00', '#ff8a00'] : RAIN.slice(1, 10).map(c => `rgb(${c.slice(1, 4)})`)).join()})`;
   (ir ? [tr('lowC'), tr('highC')] : [tr('light'), tr('moderate'), tr('heavy')]).forEach(x => p.append(el('span', '', x))); g.append(i, p);
 }
@@ -692,7 +697,7 @@ function warnings() {
     warnL.clearLayers(); j.features.filter(f => f.geometry && /Warning$/.test(f.properties.event) && !(Date.parse(f.properties.ends || f.properties.expires) < Date.now())).forEach(f => { const e = f.properties.event; L.geoJSON(f, { interactive: false, style: { color: /Tornado/.test(e) ? '#ff4d4d' : /Flood/.test(e) ? '#ff9d5c' : '#ffd24d', weight: 2, dashArray: '6 5', fillOpacity: .06 } }).bindTooltip(el('span', '', e), { permanent: true, direction: 'center', className: 'warn' }).addTo(warnL); });
   }).catch(() => { });
 }
-const near7 = () => map.getContainer().classList.toggle('far', map.getZoom() < 7); map.on('zoomend', near7); near7();
+const near7 = () => map.getContainer().classList.toggle('far', map.getZoom() < 7); map.on('zoomend', () => { near7(); legend(); }); near7();
 
 /* ---------- Controls ---------- */
 const press = (sel, b) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -702,7 +707,7 @@ $('nowB').onclick = () => { setPlay(false); cur = cl(Date.now(), t0, t1); };
 $('speed').onclick = () => { speed = speed === 4 ? .5 : speed * 2; $('speed').textContent = speed + 'x'; };
 document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ahead = +b.dataset.h; press('[data-h]', b); refresh(false, true); });
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; press('[data-m]', b); failed = false; autoplay(); refresh(false); });
-$('chipS').onchange = () => { chips(); loadCity(); }; $('themeS').onchange = e => setTheme(e.target.value);
+$('chipS').onchange = () => { chips(); loadCity(); }; $('themeS').onchange = e => setTheme(e.target.value, mode === 'geo');
 $('langS').value = lang; $('unitS').value = unitPref;
 $('langS').onchange = e => { lang = e.target.value; write('lang', lang); repaint(); }; $('unitS').onchange = e => { unitPref = e.target.value; write('units', unitPref); repaint(); };
 // Redraw every word and number after a language, unit or country change.
