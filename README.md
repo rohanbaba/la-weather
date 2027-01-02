@@ -4,7 +4,9 @@
 
 *Rimjhim* (रिमझिम) is the Hindi word for the soft pitter-patter of rain.
 
-A live weather map for Los Angeles and Southern California. It plays the last 2 hours of measured radar, then runs straight into a radar forecast for the next 6 or 15 hours, with smooth motion between frames.
+**Open it: <https://rohanbaba.github.io/rimjhim/>**
+
+A live rain map that starts in Los Angeles and works across the mainland US. It plays the last 2 hours of measured radar, then runs straight into a radar forecast for the next 6 or 15 hours, with smooth motion between frames.
 
 ![The map showing forecast rain over Southern California, with a timeline and a local forecast panel](screenshot.png)
 
@@ -14,7 +16,10 @@ No account, API key, build step or server is needed.
 
 - **Rain:** measured radar, then forecast radar, on one timeline.
 - **Clouds and Photo:** infrared and true color satellite views of the past 4 hours, plus a combined clouds and rain view.
-- **Your spot:** click the map, search a city or use your location to see when rain starts or stops there. The bars above the timeline show how hard it will rain, in 15 minute steps.
+- **Your location:** if you allow it, the map opens where you are. Otherwise it opens in Los Angeles.
+- **Any US city:** search by city, city and state, or ZIP code, or click anywhere on the map.
+- **My places:** save up to 12 places and see the temperature and next rain for each one at a glance.
+- **When it rains:** the headline says when rain starts or stops, and the bars above the timeline show how hard it will rain in 15 minute steps.
 - **This week:** the official National Weather Service forecast.
 - **Rain totals:** four forecast models compared over 48 hours, so you can see how much they disagree.
 - **Alerts:** active National Weather Service alerts, with warning areas drawn on the map.
@@ -36,7 +41,7 @@ Then open <http://localhost:8000>.
 
 For a single file you can open by double clicking, run `python3 build.py` and open `dist/rimjhim.html`.
 
-It also works on GitHub Pages: in the repo settings, under Pages, deploy from the `main` branch.
+To host your own copy on GitHub Pages, go to the repo settings and, under Pages, deploy from the `main` branch.
 
 You need a current version of Chrome, Edge, Firefox or Safari with WebGL2.
 
@@ -66,8 +71,12 @@ These services are free but have their own terms and usage limits. Check them be
 
 - Forecast radar is a computer simulation. Storms can be off by miles or hours.
 - Satellite views only show the past.
-- The wind layer and city labels cover Southern California only.
-- This is not an official warning source. For safety decisions, use [weather.gov/lox](https://www.weather.gov/lox/).
+- Forecast radar covers the mainland US only.
+- This is not an official warning source. For safety decisions, use [weather.gov](https://www.weather.gov/).
+
+## Privacy
+
+There are no accounts, cookies or analytics in this app. Saved places stay in your browser. Your location is rounded to about a kilometer and sent only to the weather and map services listed above, so they can return your forecast and map.
 
 ## Files
 

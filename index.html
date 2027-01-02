@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rimjhim: live rain map for Los Angeles</title>
+<title>Rimjhim: live rain map</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%229%208%20110%20110%22%3E%3Cpath%20d%3D%22M64%2010C77.4%2035.4%20102.2%2054.5%20102.2%2078.9A38.2%2038.2%200%200%201%2025.8%2078.9C25.8%2054.5%2050.6%2035.4%2064%2010Z%22%20fill%3D%22%2319a07f%22/%3E%3Cpath%20d%3D%22M64%2030C74.1%2049.2%2092.8%2063.6%2092.8%2082.0A28.8%2028.8%200%200%201%2035.2%2082.0C35.2%2063.6%2053.9%2049.2%2064%2030Z%22%20fill%3D%22%237ccf5b%22/%3E%3Cpath%20d%3D%22M64%2046C71.4%2060.2%2085.2%2070.8%2085.2%2084.3A21.2%2021.2%200%200%201%2042.8%2084.3C42.8%2070.8%2056.6%2060.2%2064%2046Z%22%20fill%3D%22%23f5b93a%22/%3E%3Cpath%20d%3D%22M64%2062C67%2069%2080%2076%2080%2087A16%2015%200%200%201%2048%2087C48%2076%2061%2069%2064%2062Z%22%20fill%3D%22%2318a5c4%22/%3E%3Cpath%20d%3D%22M64%2078C59%2071%2052.500%2078%2055%2085C56.500%2090%2061%2093%2064%2096C67%2093%2071.500%2090%2073%2085C75.500%2078%2069%2071%2064%2078Z%22%20fill%3D%22%231c2466%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="description" content="Live rain radar, a smooth radar forecast, satellite clouds and official alerts for Los Angeles.">
+<meta name="description" content="Live rain radar, a smooth radar forecast, satellite clouds and official alerts for your city.">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -47,10 +47,12 @@
 </main>
 
 <aside id="panel">
-  <div id="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="25 9 78 108" aria-hidden="true"><path d="M64 10C77.4 35.4 102.2 54.5 102.2 78.9A38.2 38.2 0 0 1 25.8 78.9C25.8 54.5 50.6 35.4 64 10Z" fill="#19a07f"/><path d="M64 30C74.1 49.2 92.8 63.6 92.8 82.0A28.8 28.8 0 0 1 35.2 82.0C35.2 63.6 53.9 49.2 64 30Z" fill="#7ccf5b"/><path d="M64 46C71.4 60.2 85.2 70.8 85.2 84.3A21.2 21.2 0 0 1 42.8 84.3C42.8 70.8 56.6 60.2 64 46Z" fill="#f5b93a"/><path d="M64 62C67 69 80 76 80 87A16 15 0 0 1 48 87C48 76 61 69 64 62Z" fill="#18a5c4"/><path d="M64 78C59 71 52.500 78 55 85C56.500 90 61 93 64 96C67 93 71.500 90 73 85C75.500 78 69 71 64 78Z" fill="#1c2466"/></svg><b>Rimjhim</b><span>Live rain map</span></div>
-  <form id="search"><input id="q" placeholder="Search a city" aria-label="Search a city" autocomplete="off"><button type="button" id="geo">Near me</button></form>
-  <div id="hits" aria-live="polite"></div>
-  <p id="place">Long Beach, California</p>
+  <div id="top"><div id="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="25 9 78 108" aria-hidden="true"><path d="M64 10C77.4 35.4 102.2 54.5 102.2 78.9A38.2 38.2 0 0 1 25.8 78.9C25.8 54.5 50.6 35.4 64 10Z" fill="#19a07f"/><path d="M64 30C74.1 49.2 92.8 63.6 92.8 82.0A28.8 28.8 0 0 1 35.2 82.0C35.2 63.6 53.9 49.2 64 30Z" fill="#7ccf5b"/><path d="M64 46C71.4 60.2 85.2 70.8 85.2 84.3A21.2 21.2 0 0 1 42.8 84.3C42.8 70.8 56.6 60.2 64 46Z" fill="#f5b93a"/><path d="M64 62C67 69 80 76 80 87A16 15 0 0 1 48 87C48 76 61 69 64 62Z" fill="#18a5c4"/><path d="M64 78C59 71 52.500 78 55 85C56.500 90 61 93 64 96C67 93 71.500 90 73 85C75.500 78 69 71 64 78Z" fill="#1c2466"/></svg><b>Rimjhim</b><span>Live rain map</span></div>
+  <form id="search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><input id="q" placeholder="Search any US city or ZIP" aria-label="Search any US city or ZIP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"></form>
+  <div id="hits" role="listbox" aria-label="Matching cities" aria-live="polite"></div>
+  <section id="mine" aria-label="My places"><div class="mh"><h2>My places</h2><button id="edit">Edit</button></div><div id="cards"></div></section>
+  </div><div id="info">
+  <div id="head"><p id="place">Los Angeles, California</p><button id="save" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></svg><span>Save</span></button></div>
   <h1 id="headline">Checking the next few hours</h1>
   <p id="sub" class="dim"></p>
   <div id="alertbar"></div>
@@ -59,7 +61,7 @@
   <section id="p-days" role="tabpanel" aria-labelledby="t-days"><div id="days" class="dim">Loading</div><p class="dim" id="nwsT"></p></section>
   <section id="p-tot" role="tabpanel" aria-labelledby="t-tot" hidden><p id="spread" class="dim">Loading</p><svg id="chart" viewBox="0 0 344 200" role="img"></svg><div id="key"></div></section>
   <section id="p-al" role="tabpanel" aria-labelledby="t-al" hidden><div id="alerts" class="dim">Loading</div></section>
-  <footer class="dim">Click the map to check another spot. Past radar is measured. Future radar is a computer forecast and can be off by miles or hours. For safety decisions, use <a href="https://www.weather.gov/lox/">weather.gov/lox</a>.</footer>
+  <footer class="dim"><p>Click anywhere on the map to check that spot. Past radar is measured. Future radar is a computer forecast and can be off by miles or hours. For safety decisions, use <a href="https://www.weather.gov/">weather.gov</a>.</p><p>Your places are saved only in this browser. Your location is rounded to about a kilometer and sent only to the weather and map services.</p></footer></div>
 </aside>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="app.js"></script>

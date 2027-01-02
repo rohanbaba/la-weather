@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id), MIN = 6e4, HR = 36e5;
 const cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const fmt = o => { const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', ...o }); return t => f.format(t); };
+let TZ = 'America/Los_Angeles';
+const fmt = o => { const c = {}; return t => (c[TZ] ||= new Intl.DateTimeFormat('en-US', { timeZone: TZ, ...o })).format(t); };
 const fClock = fmt({ weekday: 'short', hour: 'numeric', minute: '2-digit' }), fHr = fmt({ hour: 'numeric' }), fDay = fmt({ weekday: 'short', hour: 'numeric' }), fAlert = t => (new Date(t).getMinutes() ? fClock : fDay)(t), fH24 = fmt({ hour: 'numeric', hourCycle: 'h23' });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function getJSON(u, tries = 3) {
@@ -11,7 +12,7 @@ async function getJSON(u, tries = 3) {
 }
 
 /* ---------- Base map ---------- */
-const map = L.map('map', { zoomControl: false, minZoom: 5, maxZoom: 11, zoomSnap: .5 }).setView([34.0, -118.5], 8);
+const map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 11, zoomSnap: .5 }).setView([34.05, -118.24], 8);
 map.attributionControl.setPrefix('Leaflet');
 L.control.zoom({ position: 'topright' }).addTo(map);
 [['weather', 350], ['roads', 370], ['labels', 440]].forEach(([n, z]) => { const p = map.createPane(n); p.style.zIndex = z; p.style.pointerEvents = 'none'; });
@@ -156,9 +157,11 @@ function radarTimes(now, init, hours) {
   return a;
 }
 const probe = u => new Promise(r => { const i = new Image; i.onload = () => r(true); i.onerror = () => r(false); i.src = u; });
+const side = () => map.getCenter().lng > -103 ? 'East' : 'West';
 async function satTimes(now, name, z) {
+  const c = map.project(map.getCenter(), 6).divideBy(256).floor(); name = `GOES-${side()}_${name}`;
   let t = Math.floor((now - 20 * MIN) / (10 * MIN)) * 10 * MIN, k = 0;
-  for (; k < 14; k++, t -= 10 * MIN) if (await probe(gibs(name, z, t).replace('{z}', 6).replace('{y}', 25).replace('{x}', 10))) break;
+  for (; k < 14; k++, t -= 10 * MIN) if (await probe(gibs(name, z, t).replace('{z}', 6).replace('{y}', c.y).replace('{x}', c.x))) break;
   return k === 14 ? [] : Array.from({ length: 24 }, (_, i) => ({ t: t - (23 - i) * 10 * MIN, url: gibs(name, z, t - (23 - i) * 10 * MIN) }));
 }
 let runAsk = null;
@@ -169,8 +172,8 @@ function modelRun() {
 async function findSets(m, hours) {
   const now = Date.now();
   if (m === 'radar') { const init = await modelRun(); return { note: init ? '' : 'Forecast radar is not answering. Showing past radar only.', sets: [{ sat: false, op: .9, list: radarTimes(now, init, hours) }] }; }
-  if (m === 'geo') return { note: '', sets: [{ sat: true, op: 1, max: 7, list: await satTimes(now, 'GOES-West_ABI_GeoColor', 7) }] };
-  const s = [{ sat: true, op: m === 'both' ? .62 : .85, max: 6, list: await satTimes(now, 'GOES-West_ABI_Band13_Clean_Infrared', 6) }];
+  if (m === 'geo') return { note: '', sets: [{ sat: true, op: 1, max: 7, list: await satTimes(now, 'ABI_GeoColor', 7) }] };
+  const s = [{ sat: true, op: m === 'both' ? .62 : .85, max: 6, list: await satTimes(now, 'ABI_Band13_Clean_Infrared', 6) }];
   if (m === 'both') s.push({ sat: false, op: .92, list: radarTimes(now, null, 0) });
   return { note: '', sets: s };
 }
@@ -178,7 +181,7 @@ async function findSets(m, hours) {
 /* A view is one layer with all its frames. Finished views stay in memory so switching back is instant. */
 const views = new Map(), NAMES = { radar: 'rain radar', ir: 'clouds', both: 'clouds and rain', geo: 'satellite photos' };
 let V = null, staged = null, warmed = false;
-const viewKey = () => mode === 'radar' ? 'radar' + ahead : mode;
+const viewKey = () => mode === 'radar' ? 'radar' + ahead : mode + side();
 function bounds(s) { const z = cl(Math.ceil(map.getZoom()) - 2, 4, Math.min(7, s.max || 7)); return { z, a: map.project(map.containerPointToLatLng([0, 0]), z), b: map.project(map.containerPointToLatLng(map.getSize()), z) }; }
 const covers = v => v.tracks.every(t => { const n = bounds(t.set); return t.z === n.z && n.a.x >= t.x * 256 && n.a.y >= t.y * 256 && n.b.x <= (t.x + t.cols) * 256 && n.b.y <= (t.y + t.rows) * 256; });
 function makeView(key, found, made) {
@@ -208,7 +211,7 @@ async function refresh(silent, keep = silent) {
   if (!v) { if (!silent) { failed = true; progress(); } return; }
   if (silent && V) { staged = v; enqueue(v); } else activate(v, keep);
 }
-function region() { if (!gl || !V || covers(V)) return; staged = null; const v = makeView(V.key, V.found, V.made); if (v) activate(v, true); }
+function region() { if (!gl || !V) return; if (mode !== 'radar' && V.key !== viewKey()) { refresh(false, true); return; } if (covers(V)) return; staged = null; const v = makeView(V.key, V.found, V.made); if (v) activate(v, true); }
 
 /* ---------- Loading ---------- */
 let queue = [], inflight = 0, failed = false;
@@ -292,20 +295,29 @@ function hud() {
 }
 
 /* ---------- Wind flow and city labels ---------- */
-const LATS = [31.8, 32.6, 33.4, 34.2, 35, 35.8, 36.6], LONS = [-122.5, -121.4, -120.3, -119.2, -118.1, -117, -115.9, -114.8];
-const CITY = [['Los Angeles', 34.05, -118.24], ['Santa Barbara', 34.42, -119.7], ['Santa Clarita', 34.39, -118.54], ['Palmdale', 34.58, -118.12], ['San Bernardino', 34.11, -117.29], ['Irvine', 33.68, -117.83], ['Palm Springs', 33.83, -116.55], ['San Diego', 32.72, -117.16], ['Bakersfield', 35.37, -119.02], ['Barstow', 34.9, -117.02], ['Oxnard', 34.2, -119.18], ['Avalon', 33.34, -118.33]];
+const CITIES = [['Los Angeles', 34.05, -118.24], ['Santa Barbara', 34.42, -119.7], ['Santa Clarita', 34.39, -118.54], ['Palmdale', 34.58, -118.12], ['San Bernardino', 34.11, -117.29], ['Irvine', 33.68, -117.83], ['Palm Springs', 33.83, -116.55], ['San Diego', 32.72, -117.16], ['Bakersfield', 35.37, -119.02], ['Barstow', 34.9, -117.02], ['Oxnard', 34.2, -119.18], ['Avalon', 33.34, -118.33], ['Fresno', 36.74, -119.79], ['San Luis Obispo', 35.28, -120.66], ['Monterey', 36.6, -121.89], ['San Jose', 37.34, -121.89], ['San Francisco', 37.77, -122.42], ['Sacramento', 38.58, -121.49], ['Redding', 40.59, -122.39], ['Eureka', 40.8, -124.16], ['Reno', 39.53, -119.81], ['Las Vegas', 36.17, -115.14], ['Yuma', 32.69, -114.63], ['Phoenix', 33.45, -112.07], ['Flagstaff', 35.2, -111.65], ['Tucson', 32.22, -110.97], ['Salt Lake City', 40.76, -111.89], ['St. George', 37.1, -113.58], ['Boise', 43.62, -116.2], ['Portland', 45.52, -122.68], ['Eugene', 44.05, -123.09], ['Seattle', 47.61, -122.33], ['Spokane', 47.66, -117.43], ['Missoula', 46.87, -113.99], ['Billings', 45.78, -108.5], ['Albuquerque', 35.08, -106.65], ['El Paso', 31.76, -106.49], ['Denver', 39.74, -104.99], ['Cheyenne', 41.14, -104.82], ['Rapid City', 44.08, -103.23], ['Bismarck', 46.81, -100.78], ['Fargo', 46.88, -96.79], ['Minneapolis', 44.98, -93.27], ['Duluth', 46.79, -92.1], ['Omaha', 41.26, -95.93], ['Des Moines', 41.59, -93.62], ['Kansas City', 39.1, -94.58], ['Wichita', 37.69, -97.34], ['Oklahoma City', 35.47, -97.52], ['Amarillo', 35.22, -101.83], ['Dallas', 32.78, -96.8], ['Austin', 30.27, -97.74], ['San Antonio', 29.42, -98.49], ['Houston', 29.76, -95.37], ['Corpus Christi', 27.8, -97.4], ['New Orleans', 29.95, -90.07], ['Little Rock', 34.75, -92.29], ['Memphis', 35.15, -90.05], ['St. Louis', 38.63, -90.2], ['Milwaukee', 43.04, -87.91], ['Chicago', 41.88, -87.63], ['Indianapolis', 39.77, -86.16], ['Detroit', 42.33, -83.05], ['Cleveland', 41.5, -81.69], ['Columbus', 39.96, -83], ['Cincinnati', 39.1, -84.51], ['Louisville', 38.25, -85.76], ['Nashville', 36.16, -86.78], ['Birmingham', 33.52, -86.8], ['Mobile', 30.69, -88.04], ['Atlanta', 33.75, -84.39], ['Charlotte', 35.23, -80.84], ['Raleigh', 35.78, -78.64], ['Charleston', 32.78, -79.93], ['Jacksonville', 30.33, -81.66], ['Orlando', 28.54, -81.38], ['Tampa', 27.95, -82.46], ['Miami', 25.76, -80.19], ['Richmond', 37.54, -77.44], ['Washington', 38.91, -77.04], ['Baltimore', 39.29, -76.61], ['Philadelphia', 39.95, -75.17], ['Pittsburgh', 40.44, -79.99], ['New York', 40.71, -74.01], ['Albany', 42.65, -73.75], ['Buffalo', 42.89, -78.88], ['Hartford', 41.76, -72.67], ['Boston', 42.36, -71.06], ['Burlington', 44.48, -73.21], ['Portland ME', 43.66, -70.26]];
 const OM = 'https://api.open-meteo.com/v1/forecast?timeformat=unixtime&wind_speed_unit=mph&temperature_unit=fahrenheit&precipitation_unit=inch&';
-let grid = null, city = null, pt = null, near = null, models = null, loc = { lat: 33.77, lon: -118.19 };
+let grid = null, city = null, shown = [], cityKey = '', pt = null, near = null, models = null, loc = { lat: 34.05, lon: -118.24 };
 const uv = (s, d) => [-s * Math.sin(d * Math.PI / 180), s * Math.cos(d * Math.PI / 180)];
-async function loadCity() { try { city = (await getJSON(OM + `latitude=${CITY.map(x => x[1])}&longitude=${CITY.map(x => x[2])}&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=17`)).map(x => x.hourly); chips(); } catch (e) { } }
-async function loadWind() { const g = LATS.flatMap(a => LONS.map(o => [a, o])); try { const w = await getJSON(OM + `latitude=${g.map(x => x[0])}&longitude=${g.map(x => x[1])}&hourly=wind_speed_10m,wind_direction_10m&past_hours=5&forecast_hours=17`); grid = { t: w[0].hourly.time.map(x => x * 1000), v: w.map(p => p.hourly.time.map((_, i) => uv(p.hourly.wind_speed_10m[i], p.hourly.wind_direction_10m[i]))) }; } catch (e) { $('status').textContent = 'Wind data is not answering right now.'; } }
+async function loadCity() {
+  if (!$('chipS').value) return; const b = map.getBounds(), pick = CITIES.filter(c => b.contains([c[1], c[2]])).slice(0, 24), k = pick.map(c => c[0]).join() + Math.floor(Date.now() / (10 * MIN));
+  if (!pick.length || k === cityKey) return; cityKey = k;
+  try { const a = [await getJSON(OM + `latitude=${pick.map(x => x[1])}&longitude=${pick.map(x => x[2])}&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=17`)].flat(); if (k === cityKey) { shown = pick; city = a.map(x => x.hourly); chips(); } } catch (e) { cityKey = ''; }
+}
+async function loadWind(force) {
+  if (!windOn) return; const b = map.getBounds(), s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast();
+  if (!force && grid && s >= grid.la && n <= grid.la + 6 * grid.dla && w >= grid.lo && e <= grid.lo + 7 * grid.dlo && (n - s) * 3 > 6 * grid.dla) return;
+  const dla = (n - s) * 1.4 / 6, dlo = (e - w) * 1.4 / 7, la = (s + n) / 2 - 3 * dla, lo = (w + e) / 2 - 3.5 * dlo, g = []; for (let i = 0; i < 7; i++) for (let j = 0; j < 8; j++) g.push([(la + i * dla).toFixed(2), (lo + j * dlo).toFixed(2)]);
+  try { const d = await getJSON(OM + `latitude=${g.map(x => x[0])}&longitude=${g.map(x => x[1])}&hourly=wind_speed_10m,wind_direction_10m&past_hours=5&forecast_hours=17`); grid = { la, lo, dla, dlo, t: d[0].hourly.time.map(x => x * 1000), v: d.map(p => p.hourly.time.map((_, i) => uv(p.hourly.wind_speed_10m[i], p.hourly.wind_direction_10m[i]))) }; } catch (err) { $('status').textContent = 'Wind data is not answering right now.'; }
+}
+let moveT; map.on('moveend', () => { clearTimeout(moveT); moveT = setTimeout(() => { loadCity(); loadWind(); }, 500); });
 const chipL = L.layerGroup().addTo(map);
 function at(h, k, t) { if (!h) return null; const i = h.time.indexOf(Math.floor(t / HR) * 3600 + (k === 'precipitation' ? 3600 : 0)); return i < 0 ? null : h[k][i]; }
-function chips() { chipL.clearLayers(); const m = $('chipS').value; if (!m || !city) return; CITY.forEach((c, i) => { const v = at(city[i], { t: 'temperature_2m', g: 'wind_gusts_10m', p: 'precipitation' }[m], cur); if (v == null) return; const w = m === 't' ? 38 : 64; L.marker([c[1], c[2]], { interactive: false, icon: L.divIcon({ className: 'chip', html: m === 't' ? Math.round(v) + '°' : m === 'g' ? Math.round(v) + ' mph' : v.toFixed(2) + ' in', iconSize: [w, 24], iconAnchor: [w / 2, 30] }) }).addTo(chipL); }); }
+function chips() { chipL.clearLayers(); const m = $('chipS').value; if (!m || !city) return; shown.forEach((c, i) => { const v = at(city[i], { t: 'temperature_2m', g: 'wind_gusts_10m', p: 'precipitation' }[m], cur); if (v == null) return; const w = m === 't' ? 38 : 64; L.marker([c[1], c[2]], { interactive: false, icon: L.divIcon({ className: 'chip', html: m === 't' ? Math.round(v) + '°' : m === 'g' ? Math.round(v) + ' mph' : v.toFixed(2) + ' in', iconSize: [w, 24], iconAnchor: [w / 2, 30] }) }).addTo(chipL); }); }
 const wc = $('wind'), wx = wc.getContext('2d'); let windOn = false, parts = [];
 function sizeWind() { const r = Math.min(devicePixelRatio || 1, 2); wc.width = wc.clientWidth * r; wc.height = wc.clientHeight * r; wx.setTransform(r, 0, 0, r, 0, 0); parts = []; }
 map.on('movestart zoomstart', () => { wx.clearRect(0, 0, wc.width, wc.height); parts = []; });
-function windAt(la, lo, f) { const y = cl((la - LATS[0]) / .8, 0, 5.999), x = cl((lo - LONS[0]) / 1.1, 0, 6.999), a = Math.floor(y), b = Math.floor(x), p = y - a, q = x - b, i = Math.floor(f), r = f - i, o = [0, 0]; [[a, b, (1 - p) * (1 - q)], [a, b + 1, (1 - p) * q], [a + 1, b, p * (1 - q)], [a + 1, b + 1, p * q]].forEach(([m, n, w]) => { const s = grid.v[m * 8 + n], u = s[i], v = s[Math.min(i + 1, s.length - 1)]; o[0] += w * (u[0] * (1 - r) + v[0] * r); o[1] += w * (u[1] * (1 - r) + v[1] * r); }); return o; }
+function windAt(la, lo, f) { const y = cl((la - grid.la) / grid.dla, 0, 5.999), x = cl((lo - grid.lo) / grid.dlo, 0, 6.999), a = Math.floor(y), b = Math.floor(x), p = y - a, q = x - b, i = Math.floor(f), r = f - i, o = [0, 0]; [[a, b, (1 - p) * (1 - q)], [a, b + 1, (1 - p) * q], [a + 1, b, p * (1 - q)], [a + 1, b + 1, p * q]].forEach(([m, n, w]) => { const s = grid.v[m * 8 + n], u = s[i], v = s[Math.min(i + 1, s.length - 1)]; o[0] += w * (u[0] * (1 - r) + v[0] * r); o[1] += w * (u[1] * (1 - r) + v[1] * r); }); return o; }
 function wind(dt) {
   if (!windOn || !grid) return; const W = wc.clientWidth, H = wc.clientHeight, N = Math.min(1000, W * H / 1100), f = cl((cur - grid.t[0]) / HR, 0, grid.t.length - 1);
   wx.globalCompositeOperation = 'destination-in'; wx.fillStyle = `rgba(0,0,0,${Math.exp(-dt * 2.6)})`; wx.fillRect(0, 0, W, H); wx.globalCompositeOperation = 'source-over';
@@ -317,14 +329,22 @@ function wind(dt) {
 /* ---------- Forecast for the chosen spot ---------- */
 const pin = L.marker([loc.lat, loc.lon], { icon: L.divIcon({ className: 'pin', iconSize: [18, 18] }), alt: 'Your spot', keyboard: false }).addTo(map);
 const MODELS = [['ncep_hrrr_conus', 'HRRR', '#6cc0ec', ''], ['ecmwf_ifs025', 'European', '#ff9a4d', '7 3'], ['ncep_gfs013', 'GFS', '#3cc49a', '2 3'], ['icon_global', 'German ICON', '#e889b5', '9 3 2 3']];
-let placeId = 0;
-function setPlace(la, lo, name, quiet) {
-  const id = ++placeId, ok = () => id === placeId; loc = { lat: +la.toFixed(4), lon: +lo.toFixed(4) }; pin.setLatLng([la, lo]); const ll = `latitude=${loc.lat}&longitude=${loc.lon}`;
-  if (!quiet) { $('place').textContent = name || `${la.toFixed(2)}, ${lo.toFixed(2)}`; $('headline').textContent = 'Checking the next few hours'; $('sub').textContent = ''; $('alertbar').textContent = ''; pt = near = models = null; bars(); }
+let placeId = 0, active = null, state = 'CA';
+function setTZ(z) { if (z === TZ) return; TZ = z; lastClock = ''; if (V) ticks(); drawChart(); if (near) headline(); }
+function title() { $('place').textContent = active.live ? `Your location${active.near ? ', near ' + active.near : ''}` : active.name || `${active.lat.toFixed(2)}, ${active.lon.toFixed(2)}`; drawPlaces(); }
+// A place is { lat, lon, name, tz, live }.
+function setPlace(p, quiet) {
+  const id = ++placeId, ok = () => id === placeId; active = p; loc = { lat: +p.lat.toFixed(4), lon: +p.lon.toFixed(4) }; pin.setLatLng([p.lat, p.lon]); const ll = `latitude=${loc.lat}&longitude=${loc.lon}`;
+  if (p.tz) setTZ(p.tz);
+  if (!quiet) { $('headline').textContent = 'Checking the next few hours'; $('sub').textContent = ''; $('alertbar').textContent = ''; $('days').textContent = $('alerts').textContent = $('spread').textContent = 'Loading'; $('nwsT').textContent = $('key').textContent = $('chart').innerHTML = ''; CX = pt = near = models = null; bars(); title(); }
   getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=18').then(j => { if (!ok()) return; pt = j.hourly; near = j.minutely_15; lastClock = ''; bars(); headline(); }).catch(() => ok() && !quiet && ($('headline').textContent = 'The short-range forecast is not answering'));
   getJSON(OM + ll + '&hourly=precipitation&forecast_hours=49&models=' + MODELS.map(m => m[0])).then(j => { if (ok()) { models = j.hourly; drawChart(); } }).catch(() => ok() && ($('spread').textContent = 'The model comparison is not answering.'));
   loadAlerts(quiet);
-  getJSON(`https://api.weather.gov/points/${loc.lat},${loc.lon}`).then(p => { const r = p.properties.relativeLocation; if (ok() && !name && r) $('place').textContent = `Near ${r.properties.city}, ${r.properties.state}`; return getJSON(p.properties.forecast); }).then(j => ok() && showDays(j.properties)).catch(() => ok() && ($('days').textContent = 'The NWS forecast did not load for this spot.'));
+  getJSON(`https://api.weather.gov/points/${loc.lat},${loc.lon}`).then(j => {
+    if (!ok()) return null; const q = j.properties, r = q.relativeLocation && q.relativeLocation.properties; if (q.timeZone) setTZ(q.timeZone);
+    if (r) { if (!p.name || p.live) { p.near = `${r.city}, ${r.state}`; if (!p.live) p.name = 'Near ' + p.near; title(); } if (r.state !== state) { state = r.state; warnings(); } }
+    return getJSON(q.forecast);
+  }).then(j => j && ok() && showDays(j.properties)).catch(() => ok() && !quiet && ($('days').textContent = 'The official forecast did not load. It only covers the US.'));
 }
 let alertSig = '';
 function loadAlerts(quiet) {
@@ -334,12 +354,17 @@ function loadAlerts(quiet) {
     if (sig !== alertSig) { alertSig = sig; showAlerts(a); }
   }).catch(() => { if (id === placeId && !quiet) $('alerts').textContent = 'Alerts did not load. Check weather.gov directly.'; });
 }
+const wet = x => x[1] >= .004;
+function outlook(m) {
+  const now = Date.now() / 1000, a = m.time.map((t, i) => [t, m.precipitation[i] || 0]).filter(x => x[0] > now && x[0] <= now + 6 * 3600); if (!a.length) return null;
+  const mins = t => Math.max(5, Math.round((t - 900 - now) / 300) * 5), o = { a, total: a.reduce((s, x) => s + x[1], 0), peak: a.reduce((b, x) => x[1] > b[1] ? x : b, [0, 0]) };
+  if (!a.some(wet)) o.kind = 'dry'; else if (wet(a[0])) { o.kind = 'wet'; const e = a.find((x, i) => !wet(x) && !(a[i + 1] && wet(a[i + 1]))); if (e) o.mins = mins(e[0]); } else { o.kind = 'soon'; o.mins = mins(a.find(wet)[0]); }
+  return o;
+}
 function headline() {
-  const now = Date.now() / 1000, a = near.time.map((t, i) => [t, near.precipitation[i] || 0]).filter(x => x[0] > now && x[0] <= now + 6 * 3600), wet = x => x[1] >= .004; if (!a.length) return;
-  const away = t => { const d = Math.max(5, Math.round((t - 900 - now) / 300) * 5); return d < 60 ? `about ${d} minutes` : d < 90 ? 'about an hour' : `about ${Math.round(d / 30) / 2} hours`; };
-  const total = a.reduce((s, x) => s + x[1], 0), peak = a.reduce((b, x) => x[1] > b[1] ? x : b, [0, 0]); let s;
-  if (!a.some(wet)) s = 'Little or no rain for the next 6 hours'; else if (wet(a[0])) { const e = a.find((x, i) => !wet(x) && !(a[i + 1] && wet(a[i + 1]))); s = e ? `Raining, with a break in ${away(e[0])}` : 'Raining for the next 6 hours'; } else s = `Rain starts in ${away(a.find(wet)[0])}`;
-  $('headline').textContent = s; $('sub').textContent = total >= .05 ? `About ${total.toFixed(1)} inches by ${fHr(a[a.length - 1][0] * 1000)}, heaviest around ${fHr(peak[0] * 1000)}.` : total > 0 ? `Only light amounts expected by ${fHr(a[a.length - 1][0] * 1000)}. Brief showers can arrive sooner.` : '';
+  const o = outlook(near); if (!o) return; const away = d => d < 60 ? `about ${d} minutes` : d < 90 ? 'about an hour' : `about ${Math.round(d / 30) / 2} hours`, end = fHr(o.a[o.a.length - 1][0] * 1000);
+  $('headline').textContent = o.kind === 'dry' ? 'Little or no rain for the next 6 hours' : o.kind === 'wet' ? o.mins ? `Raining, with a break in ${away(o.mins)}` : 'Raining for the next 6 hours' : `Rain starts in ${away(o.mins)}`;
+  $('sub').textContent = o.total >= .05 ? `About ${o.total.toFixed(1)} inches by ${end}, heaviest around ${fHr(o.peak[0] * 1000)}.` : o.total > 0 && o.kind !== 'dry' ? `Only light amounts expected by ${end}. Brief showers can arrive sooner.` : '';
 }
 function values() { const s = (i, k, f) => { const v = at(pt, k, cur); $(i).textContent = v == null ? '...' : f(v); }; s('vT', 'temperature_2m', v => Math.round(v) + '°F'); s('vG', 'wind_gusts_10m', v => Math.round(v) + ' mph'); s('vP', 'precipitation', v => v.toFixed(2) + ' in'); }
 function showAlerts(a) {
@@ -371,7 +396,7 @@ $('chart').onpointermove = e => { if (!CX) return; const r = $('chart').getBound
 $('chart').onpointerleave = () => { mark(); key(); };
 
 const warnL = L.layerGroup().addTo(map);
-function warnings() { getJSON('https://api.weather.gov/alerts/active?area=CA').then(j => { warnL.clearLayers(); j.features.filter(f => f.geometry && !(Date.parse(f.properties.ends || f.properties.expires) < Date.now())).forEach(f => { const p = f.properties; L.geoJSON(f, { style: { color: /Tornado/.test(p.event) ? '#ff2d2d' : /Flood/.test(p.event) ? '#38e07b' : '#ffb84d', weight: 2.5, fillOpacity: .08 } }).bindTooltip(el('span', '', `${p.event} until ${fClock(new Date(p.ends || p.expires))}`), { sticky: true }).addTo(warnL); }); }).catch(() => { }); }
+function warnings() { getJSON('https://api.weather.gov/alerts/active?area=' + state).then(j => { warnL.clearLayers(); j.features.filter(f => f.geometry && !(Date.parse(f.properties.ends || f.properties.expires) < Date.now())).forEach(f => { const p = f.properties; L.geoJSON(f, { style: { color: /Tornado/.test(p.event) ? '#ff2d2d' : /Flood/.test(p.event) ? '#38e07b' : '#ffb84d', weight: 2.5, fillOpacity: .08 } }).bindTooltip(el('span', '', `${p.event} until ${fClock(new Date(p.ends || p.expires))}`), { sticky: true }).addTo(warnL); }); }).catch(() => { }); }
 
 /* ---------- Controls ---------- */
 const press = (sel, b) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -381,25 +406,90 @@ $('nowB').onclick = () => { setPlay(false); cur = cl(Date.now(), t0, t1); };
 $('speed').onclick = () => { speed = speed === 4 ? .5 : speed * 2; $('speed').textContent = speed + 'x'; };
 document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { ahead = +b.dataset.h; press('[data-h]', b); refresh(false, true); });
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; press('[data-m]', b); failed = false; refresh(false); });
-$('chipS').onchange = chips; $('themeS').onchange = e => setTheme(e.target.value);
-$('windB').onchange = e => { windOn = e.target.checked; wx.clearRect(0, 0, wc.width, wc.height); if (windOn && !grid) loadWind(); };
+$('chipS').onchange = () => { chips(); loadCity(); }; $('themeS').onchange = e => setTheme(e.target.value);
+$('windB').onchange = e => { windOn = e.target.checked; wx.clearRect(0, 0, wc.width, wc.height); loadWind(); };
 const TABS = ['t-days', 't-tot', 't-al'];
 function tab(id) { TABS.forEach(t => { const on = t === id; $(t).setAttribute('aria-selected', on); $(t).tabIndex = on ? 0 : -1; $($(t).getAttribute('aria-controls')).hidden = !on; }); }
 TABS.forEach((t, i) => { $(t).onclick = () => tab(t); $(t).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = TABS[(i + d + 3) % 3]; tab(n); $(n).focus(); } }; });
-map.on('click', e => { if ($('opts').open) $('opts').open = false; else setPlace(e.latlng.lat, e.latlng.lng); });
-$('search').onsubmit = async e => {
-  e.preventDefault(); const h = $('hits'), q = $('q').value.trim(); h.textContent = ''; if (!q) { h.textContent = 'Type a city name first.'; return; }
-  try { const r = ((await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=8&countryCode=US&name=' + encodeURIComponent(q))).results || []).sort((a, b) => (b.admin1 === 'California') - (a.admin1 === 'California')); if (!r.length) h.textContent = 'No match found.'; r.slice(0, 4).forEach(x => { const n = `${x.name}, ${x.admin1 || ''}`, b = el('button', '', n); b.type = 'button'; b.onclick = () => { h.textContent = ''; $('q').value = ''; map.setView([x.latitude, x.longitude], 8); setPlace(x.latitude, x.longitude, n); }; h.append(b); }); } catch (e) { h.textContent = 'Search is not answering.'; }
+map.on('click', e => { if ($('opts').open) $('opts').open = false; else { touched = true; const c = e.latlng.wrap(); setPlace({ lat: c.lat, lon: c.lng }); } });
+
+/* ---------- My places ---------- */
+const LA = { name: 'Los Angeles, California', lat: 34.05, lon: -118.24, tz: 'America/Los_Angeles' }, STORE = 'rimjhim.places', MAX = 12;
+let saved = [{ ...LA }], live = null, geo = 'idle', touched = false, editing = false; const info = new Map();
+try { const v = JSON.parse(localStorage.getItem(STORE)); if (Array.isArray(v)) saved = v.filter(p => p && typeof p.name === 'string' && isFinite(p.lat) && isFinite(p.lon)).slice(0, MAX); } catch (e) { }
+const store = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); return true; } catch (e) { return false; } };
+const same = (a, b) => a && b && !a.live === !b.live && Math.abs(a.lat - b.lat) < .02 && Math.abs(a.lon - b.lon) < .02, pkey = p => p.lat.toFixed(2) + p.lon.toFixed(2);
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z" fill="currentColor"/></svg>';
+const pins = L.layerGroup().addTo(map);
+function go(p) { touched = true; map.setView([p.lat, p.lon], Math.max(7, Math.min(9, map.getZoom()))); setPlace(p); if (innerWidth <= 900) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
+function brief(p) { const o = info.get(pkey(p)); if (!o) return ''; const d = o.mins; return o.kind === 'dry' ? 'Dry for 6 hours' : o.kind === 'wet' ? 'Raining now' : d < 60 ? `Rain in ${d} min` : `Rain in ${Math.round(d / 60)} h`; }
+function card(p, label) {
+  const c = el('div', 'card'), b = el('button', 'pick'), o = info.get(pkey(p)), n = el('span', 'nm'); if (p.live) n.innerHTML = PIN; n.append(label); b.append(n, el('b', '', o && o.temp != null && !editing ? Math.round(o.temp) + '°' : ''), el('small', o && o.kind !== 'dry' ? 'rain' : '', brief(p)));
+  if (same(p, active)) b.setAttribute('aria-current', 'true'); b.onclick = () => go(p); c.append(b);
+  if (editing && !p.live) { const x = el('button', 'del', '\u00d7'); x.setAttribute('aria-label', `Remove ${label}`); x.onclick = () => { saved = saved.filter(q => q !== p); store(); if (!saved.length) editing = false; title(); }; c.append(x); }
+  return c;
+}
+function drawPlaces() {
+  const k = $('cards'); k.textContent = '';
+  if (live) k.append(card(live, 'My location'));
+  else { const c = el('div', 'card'), b = el('button', 'pick ask'), n = el('span', 'nm'); n.innerHTML = PIN; n.append('My location'); b.append(n, el('small', '', { asking: 'Finding you', denied: 'Turned off', error: 'Could not find you. Try again', none: 'Not available here' }[geo] || 'Tap to use')); b.onclick = () => locate(true); c.append(b); k.append(c); }
+  saved.forEach(p => k.append(card(p, p.name.split(',')[0])));
+  $('edit').hidden = !saved.length; $('edit').textContent = editing ? 'Done' : 'Edit';
+  const on = active && saved.some(p => same(p, { ...active, live: false })), s = $('save'); s.setAttribute('aria-pressed', !!on); s.lastChild.textContent = on ? 'Saved' : 'Save'; s.hidden = !active;
+  pins.clearLayers(); saved.filter(p => !same(p, { ...active, live: false })).forEach(p => L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'spot', iconSize: [12, 12] }), alt: p.name, title: p.name }).on('click', () => go(p)).addTo(pins));
+}
+$('edit').onclick = () => { editing = !editing; drawPlaces(); };
+$('save').onclick = () => {
+  const now = { ...active, live: false }, had = saved.find(p => same(p, now)); $('hits').textContent = '';
+  if (had) saved = saved.filter(p => p !== had); else if (saved.length >= MAX) { say(`You can save up to ${MAX} places. Remove one first.`); return; } else saved.push({ name: (active.live ? active.near : active.name) || $('place').textContent, lat: active.lat, lon: active.lon, tz: TZ });
+  if (!store()) say('This browser is not letting the app save places.'); drawPlaces(); loadPlaces();
 };
-$('geo').onclick = () => { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { map.setView([p.coords.latitude, p.coords.longitude], 8); setPlace(p.coords.latitude, p.coords.longitude); }, () => $('hits').textContent = 'Location was not shared. Search for a city instead.'); };
+async function loadPlaces() {
+  const ps = [live, ...saved].filter(Boolean); if (!ps.length) return;
+  try { [await getJSON(OM + `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}&current=temperature_2m&minutely_15=precipitation&forecast_minutely_15=26`)].flat().forEach((d, i) => { const o = outlook(d.minutely_15); if (o) info.set(pkey(ps[i]), { kind: o.kind, mins: o.mins, temp: d.current.temperature_2m }); }); drawPlaces(); } catch (e) { }
+}
+// Location is rounded to about a kilometer before it is used or sent anywhere.
+function locate(user) {
+  if (!navigator.geolocation) { geo = 'none'; drawPlaces(); return Promise.resolve(); } geo = 'asking'; drawPlaces();
+  return new Promise(res => navigator.geolocation.getCurrentPosition(p => {
+    geo = 'granted'; live = { live: true, lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }; if (user || !touched) { const t = touched; go(live); touched = user || t; } else drawPlaces(); loadPlaces(); res();
+  }, e => { geo = e.code === 1 ? 'denied' : 'error'; drawPlaces(); if (user) say(geo === 'denied' ? 'Location is blocked. Allow it from the icon next to the web address, or search for your city.' : 'Your location could not be found. Search for your city instead.'); res(); }, { maximumAge: 10 * MIN, timeout: 12000 }));
+}
+
+/* ---------- Search ---------- */
+const ST = Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming'.split(',').map(x => [x.slice(0, 2).toLowerCase(), x.slice(3).toLowerCase()]));
+let found = [], sel = -1, askId = 0, askT;
+function say(t) { $('hits').textContent = t; found = []; sel = -1; $('q').setAttribute('aria-expanded', 'false'); }
+function mark1(i) { sel = i; [...$('hits').children].forEach((o, k) => o.setAttribute('aria-selected', k === i)); if (i < 0) $('q').removeAttribute('aria-activedescendant'); else $('q').setAttribute('aria-activedescendant', 'hit' + i); }
+function choose(p) { say(''); $('q').value = ''; $('q').blur(); ++askId; go(p); }
+async function search() {
+  const id = ++askId, [name, st = ''] = $('q').value.toLowerCase().split(',').map(x => x.trim()); if (name.length < 2) { say(''); return []; }
+  try {
+    const want = ST[st] || st, r = ((await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=20&countryCode=US&name=' + encodeURIComponent(name), 2)).results || []).filter(x => x.admin1 && /^PPL/.test(x.feature_code || 'PPL') && x.admin1.toLowerCase().startsWith(want)); if (id !== askId) return [];
+    const list = r.slice(0, 6).map(x => ({ name: `${x.name}, ${x.admin1}`, lat: x.latitude, lon: x.longitude, tz: x.timezone, sub: x.admin2 })); say(list.length ? '' : 'No US city matches that. Try another spelling or a ZIP code.'); found = list;
+    list.forEach((p, i) => { const o = el('div', 'hit'); o.id = 'hit' + i; o.setAttribute('role', 'option'); o.append(el('b', '', p.name)); if (p.sub) o.append(el('span', '', p.sub + (/county|parish|city/i.test(p.sub) ? '' : ' County'))); o.onpointerdown = e => { e.preventDefault(); choose(p); }; o.onpointerenter = () => mark1(i); $('hits').append(o); });
+    $('q').setAttribute('aria-expanded', !!list.length); if (list.length) mark1(0); return list;
+  } catch (e) { if (id === askId) say('Search is not answering. Try again in a moment.'); return []; }
+}
+$('q').oninput = () => { clearTimeout(askT); askT = setTimeout(search, 220); };
+$('q').onkeydown = e => { if (e.key === 'Escape') { ++askId; say(''); } else if (found.length && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); mark1((sel + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length); } };
+$('q').onblur = () => setTimeout(() => { if (found.length) say(''); }, 150);
+$('search').onsubmit = async e => { e.preventDefault(); clearTimeout(askT); if (!$('q').value.trim()) { say('Type a city or ZIP code.'); return; } const p = found[Math.max(0, sel)] || (await search())[0]; if (p) choose(p); };
 addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); } });
 addEventListener('resize', () => { sizeWind(); map.invalidateSize(); ticks(); });
 
-function start() { setTheme($('themeS').value); refresh(false); setPlace(33.77, -118.19, 'Long Beach, California'); loadCity(); warnings(); setTimeout(() => { if (!baseOK) $('offline').hidden = false; }, 7000); }
+// Start at the visitor's location when they have already allowed it, otherwise in Los Angeles while the browser asks.
+async function start() {
+  setTheme($('themeS').value); setTimeout(() => { if (!baseOK) $('offline').hidden = false; }, 7000); drawPlaces();
+  let perm = 'prompt'; try { perm = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { }
+  if (perm === 'granted') await Promise.race([locate(false), new Promise(r => setTimeout(r, 1500))]);
+  if (!active) setPlace(saved.find(p => same(p, LA)) || { ...LA }); refresh(false); loadPlaces(); warnings();
+  if (perm === 'prompt') locate(false); else if (perm === 'denied') { geo = 'denied'; drawPlaces(); }
+}
 $('loadR').onclick = () => { failed = false; runAsk = null; views.delete(viewKey()); refresh(false); };
 $('retry').onclick = () => { $('offline').hidden = true; start(); };
 sizeWind(); setPlay(playing); start(); if (!gl) $('status').textContent = 'This browser cannot draw the moving map (WebGL2 is off).';
-setInterval(() => { if (document.visibilityState === 'visible') { refresh(true); loadCity(); setPlace(loc.lat, loc.lon, $('place').textContent, true); } }, 10 * MIN);
+setInterval(() => { if (document.visibilityState === 'visible') { refresh(true); loadCity(); loadWind(true); loadPlaces(); setPlace(active, true); } }, 10 * MIN);
 
 setInterval(() => { if (document.visibilityState === 'visible') { warnings(); loadAlerts(true); } }, 2 * MIN);
 
