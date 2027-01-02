@@ -26,7 +26,7 @@ No account, API key, build step or server is needed.
 - **Share:** a link that opens straight to the place you are looking at.
 - **Install:** add it to your home screen and it opens full screen like an app.
 - **This week:** the official National Weather Service forecast in the US, and a global model forecast elsewhere.
-- **Rain totals:** four forecast models compared over 48 hours, so you can see how much they disagree.
+- **Rain totals:** five forecast models compared over 48 hours, so you can see how much they disagree.
 - **Alerts (US):** active National Weather Service alerts, with warning areas drawn on the map.
 - **Options:** language, units, city labels for temperature, gusts or rain, a wind flow layer, and dark, light or satellite maps.
 
@@ -60,6 +60,19 @@ Forecast radar comes as one image every 15 minutes. Fading from one to the next 
 
 The in-between frames are estimates for display. They add no new forecast information.
 
+## How the chance of rain is worked out
+
+No single weather model is best everywhere, so the app blends six of them, two of which are AI models, plus HRRR and NBM in the US. The weights were fitted to hourly rain reports from airports in 2026, then scored on places held out of the fit.
+
+| | Reports used | Best single source used before | Blend |
+| --- | --- | --- | --- |
+| India, June to September | 13 airports | 0.19 | 0.24 |
+| India, a full day ahead | 8 airports | 0.15 | 0.20 |
+| Mainland US, August to December | 10 airports | 0.34 | 0.41 |
+| Elsewhere, August to December | 12 airports | 0.32 | 0.35 |
+
+The score is the equitable threat score for "did it rain this hour": 0 is no better than luck and 1 is perfect. Hourly rain is hard to forecast, especially in the monsoon, so these numbers are low for everyone. India held back weeks as well as places. The day-ahead row used weights from the same season. Temperature is the average of five models, which cut the typical error from 1.1 to 0.9 °C in India and from 0.85 to 0.78 °C in the US.
+
 ## How the next 2 hours are forecast
 
 Models can miss rain that is already falling. So the page takes the newest measured radar and moves it along the path it followed over the last half hour. That leads alone for an hour, then hands over to the model by 2.5 hours.
@@ -86,9 +99,9 @@ Outside the US there is no free forecast radar, so later hours are drawn from fo
 | | Mainland US | Rest of the world |
 | --- | --- | --- |
 | Past rain | NOAA radar | RainViewer radar, where a country shares it |
-| Future rain | Radar plus HRRR forecast radar | Radar plus Open-Meteo rain grid |
+| Future rain on the map | Radar plus HRRR forecast radar | Radar plus a grid of blended model rain |
 | Clouds | GOES | Meteosat (Europe, Africa, India), Himawari (East Asia, Australia), GOES (Americas) |
-| Photo | GOES | Meteosat for Europe and Africa, GOES for the Americas |
+| Photo | GOES | Meteosat for Europe, Africa and India (daylight only in India), GOES for the Americas |
 | Week ahead | National Weather Service | Open-Meteo |
 | Alerts | National Weather Service | SACHET in India when the copy job runs, otherwise a link to the official source |
 

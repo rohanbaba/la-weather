@@ -47,6 +47,8 @@ const WORDS = {
   foot1: ['Click anywhere on the map to check that spot. Past radar is measured. Future rain is a computer forecast and can be off by miles or hours. For safety decisions, follow your official weather service.', 'किसी भी जगह का हाल देखने के लिए नक्शे पर क्लिक करें। पिछला रडार असली नाप है। आगे की बारिश कंप्यूटर का अनुमान है, जो गलत भी हो सकता है। सुरक्षा के फैसलों के लिए सरकारी मौसम सेवा की सुनें।', 'Kisi bhi jagah ka haal dekhne ke liye map par click karein. Pichla radar asli hai. Aage ki baarish computer ka andaaza hai, jo galat bhi ho sakta hai. Safety ke faislon ke liye sarkari mausam seva ki sunein.', 'कोणत्याही जागेची माहिती पाहण्यासाठी नकाशावर क्लिक करा. मागचे रडार प्रत्यक्ष मोजलेले आहे. पुढचा पाऊस हा संगणकाचा अंदाज आहे आणि तो चुकू शकतो. सुरक्षेच्या निर्णयांसाठी सरकारी हवामान सेवेचे ऐका.'],
   foot2: ['Your places are saved only in this browser. Your location is rounded to about a kilometer and sent only to the weather and map services.', 'आपकी जगहें सिर्फ़ इसी ब्राउज़र में सेव होती हैं। आपकी लोकेशन करीब एक किलोमीटर तक गोल करके सिर्फ़ मौसम और नक्शे की सेवाओं को भेजी जाती है।', 'Aapki jagahein sirf isi browser mein save hoti hain. Aapki location kareeb ek kilometer tak round karke sirf weather aur map services ko bheji jaati hai.', 'तुमची ठिकाणे फक्त याच ब्राउझरमध्ये सेव्ह होतात. तुमचे लोकेशन सुमारे एक किलोमीटरपर्यंत गोल करून फक्त हवामान आणि नकाशा सेवांना पाठवले जाते.'],
   'w_Sunny': ['Sunny', 'धूप', 'Dhoop', 'ऊन'], 'w_Mostly sunny': ['Mostly sunny', 'ज़्यादातर धूप', 'Zyadatar dhoop', 'बहुतेक ऊन'], 'w_Partly cloudy': ['Partly cloudy', 'थोड़े बादल', 'Thode baadal', 'थोडे ढग'], 'w_Cloudy': ['Cloudy', 'बादल', 'Baadal', 'ढगाळ'], 'w_Fog': ['Fog', 'कोहरा', 'Kohra', 'धुके'], 'w_Drizzle': ['Drizzle', 'फुहार', 'Phuhaar', 'रिमझिम'], 'w_Rain': ['Rain', 'बारिश', 'Baarish', 'पाऊस'], 'w_Snow': ['Snow', 'बर्फबारी', 'Barfbaari', 'बर्फवृष्टी'], 'w_Rain showers': ['Rain showers', 'बौछारें', 'Bauchhaarein', 'पावसाच्या सरी'], 'w_Snow showers': ['Snow showers', 'बर्फ की बौछारें', 'Barf ki bauchhaarein', 'बर्फाच्या सरी'], 'w_Thunderstorms': ['Thunderstorms', 'गरज के साथ बारिश', 'Garaj ke saath baarish', 'मेघगर्जनेसह पाऊस'],
+  chance: ['Chance of rain', 'बारिश की संभावना', 'Baarish ka chance', 'पावसाची शक्यता'], chanceAmt: ['Rain chance, {a}', 'संभावना, {a}', 'Chance, {a}', 'शक्यता, {a}'], subChance: ['Chance peaks at {p}%.', 'सबसे ज़्यादा संभावना {p}%।', 'Sabse zyada chance {p}%.', 'सर्वाधिक शक्यता {p}%.'], subSmall: ['Small chance of a shower, up to {p}%.', 'हल्की फुहार की थोड़ी संभावना, {p}% तक।', 'Halki phuhaar ka thoda chance, {p}% tak.', 'हलक्या सरीची थोडी शक्यता, {p}% पर्यंत.'],
+  noteDay: ['Latest daylight pictures', 'दिन की सबसे ताज़ा तस्वीरें', 'Din ki sabse taaza images', 'दिवसातील ताजी चित्रे'],
   // India
   feels: ['Feels like now', 'अभी महसूस', 'Abhi mehsoos', 'आत्ता जाणवते'], humid: ['Humidity now', 'अभी नमी', 'Abhi nami', 'आत्ता आर्द्रता'], air: ['Air, estimated', 'हवा, अनुमान', 'Hawa, andaaza', 'हवा, अंदाजे'],
   aq0: ['Good', 'अच्छी', 'Achhi', 'चांगली'], aq1: ['Satisfactory', 'ठीक', 'Theek', 'समाधानकारक'], aq2: ['Moderate', 'मध्यम', 'Medium', 'मध्यम'], aq3: ['Poor', 'खराब', 'Kharab', 'खराब'], aq4: ['Very poor', 'बहुत खराब', 'Bahut kharab', 'अति खराब'], aq5: ['Severe', 'गंभीर', 'Gambhir', 'गंभीर'],
@@ -217,15 +219,17 @@ if (gl) {
   uniform vec4 box; out vec2 uv; void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); uv=mix(box.xy,box.zw,p); gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1); }`));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
   precision highp float; precision highp sampler2D;
-  in vec2 uv; out vec4 o; uniform sampler2D A,B,F,P; uniform float k,op; uniform vec2 size; uniform bool sat;
+  in vec2 uv; out vec4 o; uniform sampler2D A,B,F,P; uniform float k,op; uniform vec2 size; uniform bool sat, veil; uniform vec3 ink;
   vec4 smoothTex(sampler2D t, vec2 c){ vec2 p=c*size-.5, f=fract(p); p-=f; vec2 q=1.-f, w0=q*q*q/6., w3=f*f*f/6., w1=2./3.-.5*f*f*(2.-f), w2=2./3.-.5*q*q*(2.-q);
     vec2 g0=w0+w1, g1=w2+w3, a=(p-.5+w1/g0)/size, b=(p+1.5+w3/g1)/size;
     return g0.y*(g0.x*texture(t,a)+g1.x*texture(t,vec2(b.x,a.y)))+g1.y*(g0.x*texture(t,vec2(a.x,b.y))+g1.x*texture(t,b)); }
   void main(){ if(any(lessThan(uv,vec2(0)))||any(greaterThan(uv,vec2(1)))) discard;
     vec2 f=texture(F,uv).rg; vec4 v=mix(smoothTex(A,uv-f*k),smoothTex(B,uv+f*(1.-k)),k);
-    if(sat){ o=vec4(v.rgb*v.a,v.a)*op; } else { vec4 c=texture(P,vec2(v.r,.5)); o=vec4(c.rgb*c.a,c.a)*op; } }`));
+    if(veil){ // Warm ground turns clear, clouds turn solid, and very cold storm tops keep their colors.
+      float hi=max(v.r,max(v.g,v.b)), c=smoothstep(.1,.28,hi-min(v.r,min(v.g,v.b))), a=mix(smoothstep(.2,.78,hi),.95,c)*v.a*op; o=vec4(mix(ink*(.72+.28*hi),v.rgb,c)*a,a); }
+    else if(sat){ o=vec4(v.rgb*v.a,v.a)*op; } else { vec4 c=texture(P,vec2(v.r,.5)); o=vec4(c.rgb*c.a,c.a)*op; } }`));
   gl.linkProgram(prog); gl.useProgram(prog);
-  ['box', 'A', 'B', 'F', 'P', 'k', 'op', 'size', 'sat'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  ['box', 'A', 'B', 'F', 'P', 'k', 'op', 'size', 'sat', 'veil', 'ink'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   ['A', 'B', 'F', 'P'].forEach((n, i) => gl.uniform1i(U[n], i));
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 }
@@ -262,15 +266,17 @@ const middle = () => { const c = map.getCenter().wrap(); return { la: c.lat, lo:
 const zone = () => { const { la, lo } = middle(); return la > 22 && la < 51 && lo > -127 && lo < -64 ? 'us' : 'world'; };
 const side = () => { const { lo } = middle(); return lo >= 92 || lo < -175 ? 'Himawari' : lo >= 38 ? 'Indian' : lo >= -37 ? 'Europe' : lo > -103 ? 'East' : 'West'; };
 // Meteosat comes as one picture per frame. Images at least an hour old are free to use, so stop there.
-const METEO = { Europe: { ir: 'mtg_fd:ir105_hrfi', geo: 'mtg_fd:rgb_geocolour', slot: 10, step: 20 }, Indian: { ir: 'msg_iodc:ir108', slot: 15, step: 30 } };
+const METEO = { Europe: { ir: 'mtg_fd:ir105_hrfi', geo: 'mtg_fd:rgb_geocolour', slot: 10, step: 20 }, Indian: { ir: 'msg_iodc:ir108', geo: 'msg_iodc:rgb_naturalenhncd', day: true, slot: 15, step: 30 } };
 const WMS = 'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&styles=&format=image/jpeg&crs=EPSG:3857';
 const wms = (layer, t) => `${WMS}&layers=${layer}&time=${new Date(t).toISOString().slice(0, 19)}Z&width={w}&height={h}&bbox={box}`;
+// Height of the sun in degrees, good to about a degree.
+function sun(t, la, lo) { const d = t / 864e5 - 10957.5, g = (357.53 + .98560028 * d) * Math.PI / 180, l = (280.46 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * Math.PI / 180, e = 23.44 * Math.PI / 180, dec = Math.asin(Math.sin(e) * Math.sin(l)), ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), h = (280.46 + 360.98564737 * d + lo) * Math.PI / 180 - ra, f = la * Math.PI / 180; return Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(h)) * 180 / Math.PI; }
 async function satTimes(now, photo) {
   const sd = side(), M = METEO[sd];
   if (M) {
     const layer = photo ? M.geo : M.ir, slot = M.slot * MIN; if (!layer) return null; const c = map.project(map.getCenter().wrap(), 4).divideBy(256).floor(), one = { z: 4, x: c.x, y: c.y, cols: 1, rows: 1 };
-    let t = Math.floor((now - 62 * MIN) / slot) * slot, k = 0; for (; k < 5; k++, t -= slot) if (await probe(whole(wms(layer, t), one, 64))) break;
-    return k === 5 ? [] : Array.from({ length: 10 }, (_, i) => ({ t: t - (9 - i) * M.step * MIN, url: wms(layer, t - (9 - i) * M.step * MIN), one: true }));
+    let t = Math.floor((now - 62 * MIN) / slot) * slot, k = 0; const { la, lo } = middle(), lit = x => !photo || !M.day || sun(x, la, lo) > 12; for (let n = 0; n < 96 && !lit(t); n++) t -= slot; for (; k < 5; k++, t -= slot) if (await probe(whole(wms(layer, t), one, 64))) break;
+    return k === 5 ? [] : Array.from({ length: 10 }, (_, i) => ({ t: t - (9 - i) * M.step * MIN, url: wms(layer, t - (9 - i) * M.step * MIN), one: true })).filter(f => lit(f.t));
   }
   const z = photo ? 7 : 6; if (photo && sd === 'Himawari') return null;
   const name = sd === 'Himawari' ? 'Himawari_AHI_Band13_Clean_Infrared' : `GOES-${sd}_ABI_${photo ? 'GeoColor' : 'Band13_Clean_Infrared'}`, c = map.project(map.getCenter().wrap(), 6).divideBy(256).floor();
@@ -296,9 +302,9 @@ async function findSets(m, hours) {
     const init = await modelRun(); return { note: init ? '' : 'noteNoFuture', sets: [{ sat: false, op: .9, list: radarTimes(now, init, hours) }] };
   }
   const list = await satTimes(now, m === 'geo'); if (!list) return { none: true, sets: [] };
-  const note = list[0] && list[0].one ? 'noteHour' : '';
+  const note = !list[0] || !list[0].one ? '' : now - list[list.length - 1].t > 2 * HR ? 'noteDay' : 'noteHour', fine = METEO[side()] === METEO.Europe ? 7 : 6;
   if (m === 'geo') return { note, sets: [{ sat: true, op: 1, max: 7, list }] };
-  const s = [{ sat: true, op: m === 'both' ? .62 : .85, max: 6, list }];
+  const s = [{ sat: true, veil: true, op: m === 'both' ? .8 : .95, max: fine, list }];
   if (m === 'both') s.push({ sat: false, op: .92, list: world ? await worldTimes(now, 0) : radarTimes(now, null, 0) });
   return { note, sets: s };
 }
@@ -330,7 +336,7 @@ const slow = () => { const c = navigator.connection; return !!c && (c.saveData |
 // Once the quick version is playing, load the same view at twice the detail and swap it in.
 function sharpen() {
   if (V && slow()) { V.sharp = true; return; }
-  if (!V || V.hi || V.sharp || staged || mode !== 'radar' || document.visibilityState !== 'visible') return; V.sharp = true; const n = bounds(V.tracks[0].set, true); if (n.z === V.tracks[0].z || (n.b.x - n.a.x) * (n.b.y - n.a.y) > 1.7e6) return;
+  if (!V || V.hi || V.sharp || staged || mode === 'both' || document.visibilityState !== 'visible') return; V.sharp = true; const n = bounds(V.tracks[0].set, true); if (n.z === V.tracks[0].z || (n.b.x - n.a.x) * (n.b.y - n.a.y) > (V.tracks[0].sat ? 9.6e6 / V.tracks[0].frames.length : 1.7e6)) return;
   const v = makeView(V.key, V.found, V.made, true); if (v) { staged = v; enqueue(v); }
 }
 function freeView(v) {
@@ -366,9 +372,9 @@ const NX = 13, NY = 9;
 function gridFor(t) {
   return t.ask ||= (async () => {
     const pts = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) pts.push(map.unproject([t.x * 256 + t.box[0] + (t.box[2] - t.box[0]) * i / (NX - 1), t.y * 256 + t.box[1] + (t.box[3] - t.box[1]) * j / (NY - 1)], t.z).wrap());
-    const d = await getJSON(`https://api.open-meteo.com/v1/forecast?timeformat=unixtime&latitude=${pts.map(p => p.lat.toFixed(2))}&longitude=${pts.map(p => p.lng.toFixed(2))}&hourly=precipitation&past_hours=2&forecast_hours=19`), at = d[0].hourly.time;
+    const d = await getJSON(`https://api.open-meteo.com/v1/forecast?timeformat=unixtime&latitude=${pts.map(p => p.lat.toFixed(2))}&longitude=${pts.map(p => p.lng.toFixed(2))}&hourly=precipitation&past_hours=2&forecast_hours=19&models=${BLEND}`), at = d[0].hourly.time; d.forEach((x, i) => { const b = blend(x.hourly, fitFor(pts[i].lat, pts[i].lng) === 'india' ? 'india' : 'world'); x.mm = b.map(c => c ? c.mm : 0); });
     // Hourly totals belong to the middle of their hour, so read between the two nearest middles.
-    return t => { const x = (t / 1000 - at[0]) / 3600 + .5, k = cl(Math.floor(x), 0, at.length - 2), q = cl(x - k, 0, 1); return x < -1 || x > at.length ? null : Float32Array.from(d, p => { const mm = (p.hourly.precipitation[k] || 0) * (1 - q) + (p.hourly.precipitation[k + 1] || 0) * q; return mm < .05 ? 0 : Math.max(0, 10 * Math.log10(200 * mm ** 1.6)); }); };
+    return t => { const x = (t / 1000 - at[0]) / 3600 + .5, k = cl(Math.floor(x), 0, at.length - 2), q = cl(x - k, 0, 1); return x < -1 || x > at.length ? null : Float32Array.from(d, p => { const mm = (p.mm[k] || 0) * (1 - q) + (p.mm[k + 1] || 0) * q; return mm < .05 ? 0 : Math.max(0, 10 * Math.log10(200 * mm ** 1.6)); }); };
   })();
 }
 async function sendGrid(f, t) { let v = null; try { v = (await gridFor(t))(f.t); } catch (e) { } if (!byId.has(f.id)) return; if (v) worker.postMessage({ id: f.id, cols: t.cols, rows: t.rows, box: t.box, nx: NX, ny: NY, v, blend: f.blend }); else worker.onmessage({ data: { id: f.id, dead: true } }); }
@@ -415,7 +421,7 @@ function draw() {
     const p = map.project(map.containerPointToLatLng([0, 0]), t.z), q = map.project(map.containerPointToLatLng(s), t.z), w = t.cols * 256, h = t.rows * 256;
     [a.tex, b.tex, fl, lut].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     gl.uniform4f(U.box, (p.x - t.x * 256) / w, (p.y - t.y * 256) / h, (q.x - t.x * 256) / w, (q.y - t.y * 256) / h);
-    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(U.k, k); gl.uniform1f(U.op, t.op * fade); gl.uniform2f(U.size, a.w, a.h); gl.uniform1i(U.sat, t.sat); gl.uniform1i(U.veil, !!t.set.veil); gl.uniform3f(U.ink, ...(document.documentElement.dataset.theme === 'light' ? [.36, .43, .5] : [1, 1, 1])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
 }
 map.on('zoomstart', () => glc.style.opacity = 0).on('zoomend', () => { glc.style.opacity = 1; region(); dirty = true; }).on('moveend', () => region()).on('move resize', () => dirty = true);
@@ -434,7 +440,7 @@ const rainColor = r => r < .1 ? '#5ca8cd' : r < .3 ? '#34be6e' : r < .6 ? '#fadc
 function bars() { const k = $('bars'); k.textContent = ''; if (!near) return; near.time.forEach((s, i) => { const t = s * 1000, v = near.precipitation[i]; if (!v || t <= Date.now() || t - 15 * MIN < t0 || t > t1 + MIN) return; const rate = v * 4, e = el('i'); e.style.left = `calc(${pct(t - 15 * MIN)}% + 1px)`; e.style.width = `calc(${pct(t) - pct(t - 15 * MIN)}% - 2px)`; e.style.height = cl(Math.sqrt(rate / 1.2) * 100, 8, 100) + '%'; e.style.background = rainColor(rate); k.append(e); }); }
 function legend() {
   const g = $('legend'), ir = mode === 'ir'; g.hidden = mode === 'geo'; g.textContent = ''; const i = el('i'), p = el('p');
-  i.style.background = `linear-gradient(90deg,${(ir ? METEO[side()] ? ['#333', '#777', '#bbb', '#fff'] : ['#555', '#ddd', '#00c8f0', '#0a2bb0', '#00e600', '#ffee00', '#ff8a00'] : RAIN.slice(1, 10).map(c => `rgb(${c.slice(1, 4)})`)).join()})`;
+  i.style.background = `linear-gradient(90deg,${(ir ? METEO[side()] ? ['transparent', '#8d9aa3', '#fff'] : ['transparent', '#c9d1d6', '#fff', '#00c8f0', '#0a2bb0', '#00e600', '#ffee00', '#ff8a00'] : RAIN.slice(1, 10).map(c => `rgb(${c.slice(1, 4)})`)).join()})`;
   (ir ? [tr('lowC'), tr('highC')] : [tr('light'), tr('moderate'), tr('heavy')]).forEach(x => p.append(el('span', '', x))); g.append(i, p);
 }
 let lastClock = '', lastHour = 0;
@@ -443,7 +449,7 @@ function hud() {
   if (c !== lastClock) {
     lastClock = c; $('clock').textContent = c; const now = Date.now(), fu = cur > now, d = Math.round(Math.abs(cur - now) / MIN / 5) * 5, s = d >= 60 ? `${Math.floor(d / 60)} ${tr('h')}${d % 60 ? ` ${d % 60} ${tr('min')}` : ''}` : `${d} ${tr('min')}`;
     $('kind').className = fu ? 'f' : ''; $('kind').textContent = d < 5 ? tr('now') : tr(fu ? 'ahead' : 'ago', { s }); $('scrub').setAttribute('aria-valuetext', c);
-    const i = near ? near.time.findIndex(x => x * 1000 >= cur) : -1, r = i < 0 ? null : near.precipitation[i] * 4; $('here').textContent = r == null || !fu ? '' : tr(r < .01 ? 'here0' : r < .1 ? 'here1' : r < .3 ? 'here2' : r < 1 ? 'here3' : 'here4'); values(); mark();
+    const i = near ? near.time.findIndex(x => x * 1000 >= cur) : -1, r = i < 0 ? null : near.precipitation[i] * 4; $('here').textContent = r == null || !fu ? '' : tr(r < .004 ? 'here0' : r < .1 ? 'here1' : r < .3 ? 'here2' : r < 1 ? 'here3' : 'here4'); values(); mark();
   }
   const h = Math.floor(cur / HR); if (h !== lastHour) { lastHour = h; chips(); }
 }
@@ -454,6 +460,29 @@ const CITIES = [['Los Angeles', 34.05, -118.24], ['Santa Barbara', 34.42, -119.7
   ['Karachi', 24.86, 67], ['Lahore', 31.55, 74.34], ['Kathmandu', 27.72, 85.32], ['Dhaka', 23.81, 90.41], ['Colombo', 6.93, 79.85], ['Dubai', 25.2, 55.27], ['Singapore', 1.35, 103.82], ['Bangkok', 13.76, 100.5], ['Kuala Lumpur', 3.14, 101.69], ['Jakarta', -6.21, 106.85], ['Manila', 14.6, 120.98], ['Hong Kong', 22.32, 114.17], ['Taipei', 25.03, 121.57], ['Shanghai', 31.23, 121.47], ['Beijing', 39.9, 116.41], ['Seoul', 37.57, 126.98], ['Tokyo', 35.68, 139.69], ['Osaka', 34.69, 135.5], ['Sydney', -33.87, 151.21], ['Melbourne', -37.81, 144.96], ['Brisbane', -27.47, 153.03], ['Perth', -31.95, 115.86], ['Auckland', -36.85, 174.76], ['London', 51.51, -.13], ['Manchester', 53.48, -2.24], ['Edinburgh', 55.95, -3.19], ['Dublin', 53.35, -6.26], ['Paris', 48.86, 2.35], ['Lyon', 45.76, 4.84], ['Brussels', 50.85, 4.35], ['Amsterdam', 52.37, 4.9], ['Cologne', 50.94, 6.96], ['Frankfurt', 50.11, 8.68], ['Hamburg', 53.55, 9.99], ['Berlin', 52.52, 13.41], ['Munich', 48.14, 11.58], ['Zurich', 47.37, 8.54], ['Vienna', 48.21, 16.37], ['Prague', 50.08, 14.44], ['Warsaw', 52.23, 21.01], ['Copenhagen', 55.68, 12.57], ['Stockholm', 59.33, 18.07], ['Oslo', 59.91, 10.75], ['Helsinki', 60.17, 24.94], ['Madrid', 40.42, -3.7], ['Barcelona', 41.39, 2.17], ['Lisbon', 38.72, -9.14], ['Rome', 41.9, 12.5], ['Milan', 45.46, 9.19], ['Athens', 37.98, 23.73], ['Istanbul', 41.01, 28.98], ['Cairo', 30.04, 31.24], ['Nairobi', -1.29, 36.82], ['Lagos', 6.52, 3.38], ['Johannesburg', -26.2, 28.05], ['Cape Town', -33.92, 18.42], ['Toronto', 43.65, -79.38], ['Montreal', 45.5, -73.57], ['Vancouver', 49.28, -123.12], ['Calgary', 51.05, -114.07], ['Mexico City', 19.43, -99.13], ['Guadalajara', 20.67, -103.35], ['Monterrey', 25.69, -100.32], ['Bogota', 4.71, -74.07], ['Lima', -12.05, -77.04], ['Santiago', -33.45, -70.67], ['Buenos Aires', -34.6, -58.38], ['Sao Paulo', -23.55, -46.63], ['Rio de Janeiro', -22.91, -43.17]];
 const OM = 'https://api.open-meteo.com/v1/forecast?timeformat=unixtime&wind_speed_unit=mph&temperature_unit=fahrenheit&precipitation_unit=inch&';
 let grid = null, city = null, shown = [], cityKey = '', pt = null, near = null, models = null, loc = { lat: 34.05, lon: -118.24 };
+/* Rain forecast: a blend of several models, turned into a chance of rain. The weights come from a fit to hourly airport
+   reports in 2026 (India June to September, elsewhere August to December), with separate weights for India, the US and the rest. */
+const BLEND = ['ecmwf_aifs025_single', 'ecmwf_ifs025', 'icon_global', 'ukmo_global_deterministic_10km', 'jma_gsm', 'ncep_aigfs025'], BLEND_US = [...BLEND, 'ncep_hrrr_conus', 'ncep_nbm_conus'], WARMTH = ['ecmwf_ifs', 'ecmwf_aifs025_single', 'icon_global', 'ncep_gfs013', 'ukmo_global_deterministic_10km'];
+const FIT = { india: { w: [-.183, .83, .11, .119, .202, -.002, .283], cut: .25 }, us: { w: [1.923, .996, .438, .182, .365, .199, -.274, .651, .189], cut: .2 }, world: { w: [1.593, .83, .403, .243, .512, .316, -.169], cut: .25 } };
+const fitFor = (la, lo) => la > 24 && la < 50 && lo > -125.5 && lo < -66 ? 'us' : la > 6 && la < 37 && lo > 68 && lo < 98 ? 'india' : 'world';
+// h holds one array per model, in millimeters times 1 / unit. Returns the chance and the likely amount (mm) for each hour.
+function blend(h, where, unit = 1) {
+  const names = where === 'us' ? BLEND_US : BLEND, { w, cut } = FIT[where], rows = names.map(n => h['precipitation_' + n] || []);
+  return h.time.map((t, i) => {
+    const v = rows.map(a => a[i] == null ? null : a[i] * unit), have = v.filter(x => x != null); if (have.length < 3) return null;
+    const logs = have.reduce((s, x) => s + Math.log(.1 + x), 0) / have.length, z = v.reduce((s, x, k) => s + w[k + 1] * (x == null ? logs : Math.log(.1 + x)), w[0]), p = 1 / (1 + Math.exp(-z));
+    const q = cl((p / cut - .7) / .3, 0, 1), mm = have.reduce((s, x) => s + x, 0) / have.length * q; return { p, mm: p >= cut ? Math.max(mm, .12) : mm };
+  });
+}
+// Rewrite a 15 minute series (inches) with the blend. In the US the HRRR model keeps its timing within the hour.
+function refine(m15, time, b, where) {
+  const at = new Map(time.map((t, i) => [t, b[i]])), sums = new Map(), hour = t => Math.ceil(t / 3600) * 3600; m15.time.forEach((t, i) => sums.set(hour(t), (sums.get(hour(t)) || 0) + (m15.precipitation[i] || 0) * 25.4));
+  return { time: m15.time, precipitation: m15.precipitation.map((v, i) => {
+    const t = m15.time[i], k = hour(t), c = at.get(k); if (!c) return v; if (!c.mm) return 0; const s = sums.get(k);
+    if (where === 'us') return (s > .1 ? (v || 0) * cl(c.mm / s, .5, 2) : c.mm / 4 / 25.4);
+    const x = (t - 450 - (k - 1800)) / 3600, n = at.get(k + (x < 0 ? -3600 : 3600)); return (c.mm * (1 - Math.abs(x)) + (n ? n.mm : c.mm) * Math.abs(x)) / 4 / 25.4;
+  }) };
+}
 const uv = (s, d) => [-s * Math.sin(d * Math.PI / 180), s * Math.cos(d * Math.PI / 180)];
 async function loadCity() {
   if (!$('chipS').value) return; const b = map.getBounds(), pick = CITIES.filter(c => b.contains([c[1], c[2]])).slice(0, 24), k = pick.map(c => c[0]).join() + Math.floor(Date.now() / (10 * MIN));
@@ -468,7 +497,7 @@ async function loadWind(force) {
 }
 let moveT; map.on('moveend', () => { clearTimeout(moveT); moveT = setTimeout(() => { loadCity(); loadWind(); }, 500); });
 const chipL = L.layerGroup().addTo(map);
-function at(h, k, t) { if (!h) return null; const i = h.time.indexOf(Math.floor(t / HR) * 3600 + (k === 'precipitation' ? 3600 : 0)); return i < 0 ? null : h[k][i]; }
+function at(h, k, t) { if (!h) return null; const i = h.time.indexOf(Math.floor(t / HR) * 3600 + (k === 'precipitation' || k === 'chance' ? 3600 : 0)); return i < 0 ? null : h[k][i]; }
 function chips() { chipL.clearLayers(); const m = $('chipS').value; if (!m || !city) return; shown.forEach((c, i) => { const v = at(city[i], { t: 'temperature_2m', g: 'wind_gusts_10m', p: 'precipitation' }[m], cur); if (v == null) return; const w = m === 't' ? 38 : 70; L.marker([c[1], c[2]], { interactive: false, icon: L.divIcon({ className: 'chip', html: m === 't' ? fT(v) : m === 'g' ? fW(v) : fP(v), iconSize: [w, 24], iconAnchor: [w / 2, 30] }) }).addTo(chipL); }); }
 const wc = $('wind'), wx = wc.getContext('2d'); let windOn = false, parts = [];
 function sizeWind() { const r = Math.min(devicePixelRatio || 1, 2); wc.width = wc.clientWidth * r; wc.height = wc.clientHeight * r; wx.setTransform(r, 0, 0, r, 0, 0); parts = []; }
@@ -484,7 +513,7 @@ function wind(dt) {
 
 /* ---------- Forecast for the chosen spot ---------- */
 const pin = L.marker([loc.lat, loc.lon], { icon: L.divIcon({ className: 'pin', iconSize: [18, 18] }), alt: 'Your spot', keyboard: false }).addTo(map);
-const MODELS = [['ncep_hrrr_conus', 'HRRR', '#6cc0ec', ''], ['ecmwf_ifs025', 'European', '#ff9a4d', '7 3'], ['ncep_gfs013', 'GFS', '#3cc49a', '2 3'], ['icon_global', 'German ICON', '#e889b5', '9 3 2 3']];
+const MODELS = [['ncep_hrrr_conus', 'HRRR', '#6cc0ec', ''], ['ecmwf_ifs025', 'European', '#ff9a4d', '7 3'], ['ecmwf_aifs025_single', 'European AI', '#f2d35e', '4 2'], ['ncep_gfs013', 'GFS', '#3cc49a', '2 3'], ['icon_global', 'German ICON', '#e889b5', '9 3 2 3']];
 let placeId = 0, active = null, state = 'CA', days = null, lastAlerts = null;
 function setTZ(z) { if (z === TZ) return; TZ = z; lastClock = ''; if (V) ticks(); drawChart(); if (near) headline(); }
 function title() { $('place').textContent = active.live ? tr(active.near ? 'yourNear' : 'yours', { c: active.near }) : active.name || `${active.lat.toFixed(2)}, ${active.lon.toFixed(2)}`; drawPlaces(); }
@@ -496,8 +525,16 @@ function setPlace(p, quiet) {
   const id = ++placeId, ok = () => id === placeId; active = p; loc = { lat: +p.lat.toFixed(4), lon: +p.lon.toFixed(4) }; pin.setLatLng([p.lat, p.lon]); const ll = `latitude=${loc.lat}&longitude=${loc.lon}`;
   if (p.tz) setTZ(p.tz); if (p.us === undefined && !maybeUS(p.lat, p.lon)) setUS(p, false);
   if (!quiet) { $('headline').textContent = tr('checking'); $('sub').textContent = ''; $('alertbar').textContent = $('tips').textContent = ''; $('days').textContent = $('alerts').textContent = $('spread').textContent = tr('wait'); $('nwsT').textContent = $('key').textContent = $('chart').innerHTML = ''; CX = pt = raw = near = models = days = null; lastAlerts = null; bars(); title(); }
-  getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=38').then(j => { if (!ok()) return; pt = j.hourly; raw = near = j.minutely_15; probeKey = ''; lastClock = ''; bars(); headline(); values(); if (V && framesOf(V).every(done)) checkSpot(); }).catch(() => ok() && !quiet && ($('headline').textContent = tr('shortDown')));
-  getJSON(OM + ll + '&hourly=precipitation&forecast_hours=49&models=' + MODELS.map(m => m[0])).then(j => { if (ok()) { models = j.hourly; drawChart(); } }).catch(() => ok() && ($('spread').textContent = tr('modelsDown')));
+  const where = fitFor(loc.lat, loc.lon), many = getJSON(OM + ll + '&hourly=precipitation,temperature_2m&past_hours=5&forecast_hours=49&models=' + [...new Set([...(where === 'us' ? BLEND_US : BLEND), ...WARMTH, ...MODELS.map(m => m[0])])]).then(j => j.hourly);
+  getJSON(OM + ll + '&minutely_15=precipitation&past_minutely_15=20&forecast_minutely_15=62&hourly=temperature_2m,wind_gusts_10m,precipitation&past_hours=5&forecast_hours=38').then(async j => {
+    const h = await many.catch(() => null); if (!ok()) return; pt = j.hourly; let m15 = j.minutely_15;
+    if (h) {
+      const b = blend(h, where, 25.4), k = new Map(h.time.map((t, i) => [t, i])), avg = i => { const v = WARMTH.map(n => (h['temperature_2m_' + n] || [])[i]).filter(x => x != null); return v.length > 2 ? v.reduce((a, x) => a + x, 0) / v.length : null; };
+      if (b.filter(Boolean).length > 20) { m15 = refine(m15, h.time, b, where); pt.chance = pt.time.map(t => (b[k.get(t)] || {}).p ?? null); pt.precipitation = pt.time.map((t, i) => b[k.get(t)] ? b[k.get(t)].mm / 25.4 : pt.precipitation[i]); pt.temperature_2m = pt.time.map((t, i) => avg(k.get(t)) ?? pt.temperature_2m[i]); }
+    }
+    raw = near = m15; probeKey = ''; lastClock = ''; bars(); headline(); values(); if (V && framesOf(V).every(done)) checkSpot();
+  }).catch(() => ok() && !quiet && ($('headline').textContent = tr('shortDown')));
+  many.then(h => { if (ok()) { models = Object.fromEntries(Object.entries(h).map(([k, v]) => [k, v.slice(5)])); drawChart(); } }).catch(() => ok() && ($('spread').textContent = tr('modelsDown')));
   const world = () => { setUS(p, false); const had = !!p.tz; if (had) { loadIndia(id, quiet); loadAlerts(quiet); } if (!p.name || p.live) { const c = closest(p); if (c) { p.near = c; if (!p.live) p.name = `Near ${c}`; } if (!quiet) title(); }
     return getJSON(`https://api.open-meteo.com/v1/forecast?${ll}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=auto&forecast_days=7`).then(j => { if (ok()) { setTZ(j.timezone); days = { world: true, d: j.daily }; showDays(); if (!had) { loadIndia(id, quiet); loadAlerts(quiet); } } }); };
   const us = async () => { $('inRow').hidden = true; let j; try { j = await getJSON(`https://api.weather.gov/points/${loc.lat},${loc.lon}`); } catch (e) { if (e.final && ok()) return world(); throw e; }
@@ -544,7 +581,7 @@ function drawIndiaAlerts() {
   showAlerts(a); if (!a.length) b.textContent = ''; b.append(el('p', '', tr(a.length ? 'inSrc' : 'inNone', { t }))); end(tr('inMore'));
 }
 function worldAlerts() { if (inIndia(TZ)) { indiaAlerts(placeId); return; } const b = $('alerts'), a = el('a', '', 'severeweather.wmo.int'); a.href = 'https://severeweather.wmo.int/'; b.textContent = tr('alertsUS') + ' '; b.append(a); $('alertbar').textContent = ''; $('t-al').textContent = tr('alerts'); }
-const wet = x => x[1] >= .004;
+const wet = x => x[1] >= .0011;
 function outlook(m) {
   const now = Date.now() / 1000, a = m.time.map((t, i) => [t, m.precipitation[i] || 0]).filter(x => x[0] > now && x[0] <= now + 6 * 3600); if (!a.length) return null;
   const mins = t => Math.max(5, Math.round((t - 900 - now) / 300) * 5), o = { a, total: a.reduce((s, x) => s + x[1], 0), peak: a.reduce((b, x) => x[1] > b[1] ? x : b, [0, 0]) };
@@ -555,6 +592,8 @@ function headline() {
   const o = outlook(near); if (!o) return; const away = d => d < 60 ? tr('dMin', { n: d }) : d < 90 ? tr('dHour') : tr('dHours', { n: Math.round(d / 30) / 2 }), end = fHr(nearHour(o.a[o.a.length - 1][0] * 1000));
   $('headline').textContent = o.kind === 'dry' ? tr('dry6') : o.kind === 'wet' ? o.mins ? tr('wetBreak', { d: away(o.mins) }) : tr('wetAll') : tr('soon', { d: away(o.mins) });
   $('sub').textContent = o.total >= .05 ? tr('subTotal', { a: fP(o.total, true), t: end, p: fHr(nearHour(o.peak[0] * 1000)) }) : o.total > 0 && o.kind !== 'dry' ? tr('subLight', { t: end }) : '';
+  const top = pt && pt.chance ? pt.time.reduce((b, t, i) => t * 1000 > Date.now() + 30 * MIN && t * 1000 <= Date.now() + 6.5 * HR && pt.chance[i] > b ? pt.chance[i] : b, 0) : 0, led = near !== raw && o.kind === 'wet';
+  if (top && !led) { if (o.kind !== 'dry') $('sub').textContent += ' ' + tr('subChance', { p: pctOf(top) }); else if (top >= .1) $('sub').textContent = tr('subSmall', { p: pctOf(top) }); }
   tips(o);
 }
 /* India: how it feels, humidity and air quality now, plus heat and thunderstorm lines. Air quality uses India's own
@@ -579,8 +618,8 @@ function indiaTips(row) {
 /* Two small lines under the headline: the best dry stretch of the day, and chai when rain is close. */
 function dryWindow() {
   if (!pt) return null; const now = Date.now(), late = local(now).hour >= 19, today = local(now).day, hrs = pt.time.map((s, i) => ({ a: s * 1000 - HR, b: s * 1000, v: pt.precipitation[i] })).filter(h => h.v != null && h.b > now && h.b < now + 34 * HR).filter(h => { const l = local(h.a); return (l.day === today) === !late && l.hour >= 6 && l.hour < 22; });
-  if (hrs.length < 2) return null; const runs = []; hrs.forEach(h => { const l = runs[runs.length - 1]; if (h.v < .01) { if (l && l.b === h.a) l.b = h.b; else runs.push({ a: h.a, b: h.b }); } }); const best = runs.sort((x, y) => (y.b - y.a) - (x.b - x.a))[0], day = late ? 'T' : '';
-  return !hrs.some(h => h.v >= .01) ? tr('dryAll' + day) : !best || best.b - best.a < HR * 1.5 && hrs.length > 4 ? tr('dryNone' + day) : best.a <= now ? tr('dryUntil', { b: fHr(best.b) }) : tr('dryBest' + day, { a: fHr(best.a), b: fHr(best.b) });
+  if (hrs.length < 2) return null; const runs = []; hrs.forEach(h => { const l = runs[runs.length - 1]; if (h.v < .004) { if (l && l.b === h.a) l.b = h.b; else runs.push({ a: h.a, b: h.b }); } }); const best = runs.sort((x, y) => (y.b - y.a) - (x.b - x.a))[0], day = late ? 'T' : '';
+  return !hrs.some(h => h.v >= .004) ? tr('dryAll' + day) : !best || best.b - best.a < HR * 1.5 && hrs.length > 4 ? tr('dryNone' + day) : best.a <= now ? tr('dryUntil', { b: fHr(best.b) }) : tr('dryBest' + day, { a: fHr(best.a), b: fHr(best.b) });
 }
 const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.600" fill="var(--now)"/><path d="M12 2v2.600M12 19.400V22M2 12h2.600M19.400 12H22M5 5l1.800 1.800M17.200 17.200L19 19M19 5l-1.800 1.800M6.800 17.200L5 19" stroke="var(--now)" stroke-width="2" stroke-linecap="round"/></svg>';
 const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2L5 13.500h5.500L9.500 22 19 10h-6z" fill="var(--now)"/></svg>';
@@ -589,7 +628,10 @@ function tips(o) {
   const k = $('tips'), row = (svg, t) => { const d = el('div', 'tip'); d.innerHTML = svg; d.append(el('span', '', t)); k.append(d); }; k.textContent = ''; const w = dryWindow(); if (w) row(SUN, w); indiaTips(row);
   if (o.kind === 'soon' && o.mins <= 60) row(CHAI, tr('chaiSoon')); else if (o.kind === 'wet' && o.total >= .03) row(CHAI, tr('chaiNow'));
 }
-function values() { const s = (i, k, f) => { const v = at(pt, k, cur); $(i).textContent = v == null ? '...' : f(v); }; s('vT', 'temperature_2m', v => fT(v) + (metric() ? 'C' : 'F')); s('vG', 'wind_gusts_10m', fW); s('vP', 'precipitation', v => fP(v)); }
+function values() { const s = (i, k, f) => { const v = at(pt, k, cur); $(i).textContent = v == null ? '...' : f(v); }; s('vT', 'temperature_2m', v => fT(v) + (metric() ? 'C' : 'F')); s('vG', 'wind_gusts_10m', fW); s('vP', 'precipitation', v => fP(v));
+  // Show the chance once the forecast, not the radar, is in charge.
+  const c = at(pt, 'chance', cur), amt = at(pt, 'precipitation', cur), led = near && near !== raw, soon = Date.now() + (led ? 75 : 0) * MIN; if (c != null && cur > soon) { $('vP').textContent = pctOf(c) + '%'; $('vPl').textContent = amt > .004 ? tr('chanceAmt', { a: fP(amt) }) : tr('chance'); } else $('vPl').textContent = tr('rainHr'); }
+const pctOf = p => Math.round(p * 20) * 5;
 function showAlerts(a) {
   const b = $('alerts'), top = $('alertbar'), rank = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 }; b.textContent = top.textContent = ''; $('t-al').textContent = tr('alerts') + (a.length ? ` (${a.length})` : ''); if (!a.length) { b.textContent = tr('noAlerts'); return; }
   const ps = a.map(x => x.properties).sort((x, y) => (rank[x.severity] ?? 4) - (rank[y.severity] ?? 4)), until = p => { const e = p.ends || p.expires; return e ? ' ' + tr('until', { t: fAlert(new Date(e)) }) : ''; };
@@ -688,7 +730,8 @@ $('save').onclick = () => {
 };
 async function loadPlaces() {
   const ps = [live, ...saved].filter(Boolean); if (!ps.length) return;
-  try { [await getJSON(OM + `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}&current=temperature_2m&minutely_15=precipitation&forecast_minutely_15=26`)].flat().forEach((d, i) => { const o = outlook(d.minutely_15); if (o) info.set(pkey(ps[i]), { kind: o.kind, mins: o.mins, temp: d.current.temperature_2m }); }); drawPlaces(); } catch (e) { }
+  const spots = `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}`, extra = await getJSON(OM + spots + '&hourly=precipitation&past_hours=1&forecast_hours=9&models=' + BLEND_US).then(j => [j].flat()).catch(() => []);
+  try { [await getJSON(OM + `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}&current=temperature_2m&minutely_15=precipitation&forecast_minutely_15=26`)].flat().forEach((d, i) => { const h = extra[i] && extra[i].hourly, where = fitFor(ps[i].lat, ps[i].lon), b = h && blend(h, where, 25.4), o = outlook(b ? refine(d.minutely_15, h.time, b, where) : d.minutely_15); if (o) info.set(pkey(ps[i]), { kind: o.kind, mins: o.mins, temp: d.current.temperature_2m }); }); drawPlaces(); } catch (e) { }
 }
 const permission = async () => { try { return (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { return 'prompt'; } };
 // Location is rounded to about a kilometer before it is used or sent anywhere.
