@@ -60,9 +60,13 @@ Forecast radar comes as one image every 15 minutes. Fading from one to the next 
 
 The in-between frames are estimates for display. They add no new forecast information.
 
-## How the next 90 minutes are forecast
+## How the next 2 hours are forecast
 
-Models can miss rain that is already falling. So for the first 90 minutes the page takes the newest measured radar, moves it along the path it followed over the last half hour, and hands over to the model step by step. If radar sees rain near your spot, the headline and bars use the same blend.
+Models can miss rain that is already falling. So the page takes the newest measured radar and moves it along the path it followed over the last half hour. That leads alone for an hour, then hands over to the model by 2.5 hours.
+
+The timing comes from a small test: replaying 3 hours of real radar over 7 parts of the US on the morning of January 2, 2027. Measured in dBZ, the moved radar was off by less than the HRRR model from 1 to 3 hours ahead (9.3 to 9.6 against 10.0 to 12.0). One morning is not proof for every kind of storm.
+
+If radar sees rain near your spot, the headline and bars use the same blend.
 
 Once the first version is playing, the page loads the same radar at twice the detail and swaps it in.
 

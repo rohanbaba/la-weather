@@ -106,15 +106,15 @@ const workerSource = () => {
   }
   const halve = (out, lo, W, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * 2 * W + x * 2; lo[y * w + x] = (out[i] + out[i + 1] + out[i + W] + out[i + W + 1]) >> 2; } };
   function soften(a, W, H) { const b = new Uint8Array(a.length); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; b[i] = (a[i - W - 1] + 2 * a[i - W] + a[i - W + 1] + 2 * a[i - 1] + 4 * a[i] + 2 * a[i + 1] + a[i + W - 1] + 2 * a[i + W] + a[i + W + 1]) >> 4; } return b; }
-  /* For the first 90 minutes, push the newest measured radar along its own recent motion and hand over
-     to the model gradually. Over this range, following real echoes is normally better than a model alone. */
+  /* For the first 2.5 hours, push the newest measured radar along its own recent motion. It leads alone for
+     an hour, then hands over to the model. Replaying real radar showed the model only catches up after that. */
   function nowcast(model, W, H, b) {
     const L = full.get(b.last), A = low.get(b.prev), B = low.get(b.last); if (!L || !A || !B || L.length !== model.length) return model;
-    const k = b.prev + '-' + b.last; if (!moves.has(k)) moves.set(k, motion(A, B, b.reach)); const { bw, bh, f } = moves.get(k), out = new Uint8Array(model.length), s = b.lead / b.gap, t = Math.min(1, Math.max(0, (b.lead - 10) / 80)), wm = t * t * (3 - 2 * t);
+    const k = b.prev + '-' + b.last; if (!moves.has(k)) moves.set(k, motion(A, B, b.reach)); const { bw, bh, f } = moves.get(k), out = new Uint8Array(model.length), s = b.lead / b.gap, t = Math.min(1, Math.max(0, (b.lead - 60) / 90)), wm = t * t * (3 - 2 * t);
     for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) {
       const gx = Math.min(bw - 1, Math.max(0, x / W * bw - .5)), gy = Math.min(bh - 1, Math.max(0, y / H * bh - .5)), i = Math.min(bw - 2, gx | 0), j = Math.min(bh - 2, gy | 0), p = gx - i, q = gy - j, o = (j * bw + i) * 2, e = o + bw * 2;
       const at = c => (f[o + c] * (1 - p) + f[o + 2 + c] * p) * (1 - q) + (f[e + c] * (1 - p) + f[e + 2 + c] * p) * q, dx = at(0) * W * s, dy = at(1) * H * s;
-      for (let v = y; v < y + 4; v++) for (let u = x; u < x + 4; u++) { const X = u - dx, Y = v - dy, a = Math.floor(X), c = Math.floor(Y), n = v * W + u; if (a < 0 || c < 0 || a >= W - 1 || c >= H - 1) { out[n] = model[n]; continue; } const g = X - a, h = Y - c, z = c * W + a; out[n] = ((L[z] * (1 - g) + L[z + 1] * g) * (1 - h) + (L[z + W] * (1 - g) + L[z + W + 1] * g) * h) * (1 - wm) + model[n] * wm; }
+      for (let v = y; v < y + 4; v++) for (let u = x; u < x + 4; u++) { const X = u - dx, Y = v - dy, a = Math.floor(X), c = Math.floor(Y), n = v * W + u; if (a < 0 || c < 0 || a >= W - 1 || c >= H - 1) { out[n] = model[n]; continue; } const k = (1 - wm) * Math.min(1, Math.min(X, Y, W - 1 - X, H - 1 - Y) / 60), g = X - a, h = Y - c, z = c * W + a; out[n] = ((L[z] * (1 - g) + L[z + 1] * g) * (1 - h) + (L[z + W] * (1 - g) + L[z + W + 1] * g) * h) * k + model[n] * (1 - k); }
     }
     return out;
   }
@@ -160,7 +160,7 @@ const workerSource = () => {
   // Block matching: first one shift for the whole view, then a local refinement per 16 px block, then smoothing.
   function flow(m) { const A = low.get(m.a), B = low.get(m.b); if (!A || !B || A.w !== B.w || A.h !== B.h) return; const { bw, bh, f } = motion(A, B, m.reach); postMessage({ flow: m.key, bw, bh, buf: f.buffer }, [f.buffer]); }
   function motion(A, B, reach) {
-    const { w, h } = A, a = A.a, b = B.a, R = Math.min(22, Math.ceil(reach)), bw = w / 16, bh = h / 16;
+    const { w, h } = A, a = A.a, b = B.a, R = Math.min(30, Math.ceil(reach)), bw = w / 16, bh = h / 16;
     let gx = 0, gy = 0, gb = 1e9;
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
       let s = 0, n = 0; for (let y = Math.max(0, -dy); y < Math.min(h, h - dy); y += 3) for (let x = Math.max(0, -dx); x < Math.min(w, w - dx); x += 3) { s += Math.abs(a[y * w + x] - b[(y + dy) * w + x + dx]); n++; }
@@ -273,8 +273,8 @@ async function satTimes(now, photo) {
 }
 async function worldTimes(now, hours) {
   let a = []; try { const j = await getJSON('https://api.rainviewer.com/public/weather-maps.json'); a = j.radar.past.map(f => ({ t: f.time * 1000, url: `${j.host}${f.path}/256/{z}/{x}/{y}/2/1_0.png`, world: true })); } catch (e) { }
-  const from = a.length ? a[a.length - 1].t : now; for (let h = Math.ceil(from / HR) * HR; h <= now + (hours + 1) * HR && hours; h += HR) if (h - HR / 2 > from + (a.length ? 88 : 5) * MIN) a.push({ t: h - HR / 2, future: true, grid: true });
-  if (a[0] && a[0].url && hours) for (let m = 15; m < 90; m += 15) a.push({ t: from + m * MIN, future: true, grid: true });
+  const from = a.length ? a[a.length - 1].t : now; for (let h = Math.ceil(from / HR) * HR; h <= now + (hours + 1) * HR && hours; h += HR) if (h - HR / 2 > from + (a.length ? 148 : 5) * MIN) a.push({ t: h - HR / 2, future: true, grid: true });
+  if (a[0] && a[0].url && hours) for (let m = 15; m < 150; m += 15) a.push({ t: from + m * MIN, future: true, grid: true });
   return a.sort((x, y) => x.t - y.t);
 }
 let runAsk = null;
@@ -315,7 +315,7 @@ function makeView(key, found, made, hi) {
 // Mark the newest radar frame, one from about 30 minutes earlier, and the forecast frames they will steer.
 function plan(t) {
   const past = t.frames.filter(f => !f.future), L = past[past.length - 1]; if (past.length < 3) return; const P = past.reduce((a, f) => Math.abs(L.t - 30 * MIN - f.t) < Math.abs(L.t - 30 * MIN - a.t) ? f : a), gap = (L.t - P.t) / MIN, km = 156.5 * .83 / 2 ** t.z * 2; t.last = L; L.keep = true;
-  t.frames.filter(f => f.future && f.t < L.t + 90 * MIN).forEach(f => { f.needs = [L, P]; f.blend = { last: L.id, prev: P.id, gap, lead: (f.t - L.t) / MIN, reach: gap / 60 * 120 / km + 1 }; });
+  t.frames.filter(f => f.future && f.t < L.t + 150 * MIN).forEach(f => { f.needs = [L, P]; f.blend = { last: L.id, prev: P.id, gap, lead: (f.t - L.t) / MIN, reach: gap / 60 * 120 / km + 1 }; });
 }
 function dropStaged() { if (staged) { freeView(staged); staged = null; } }
 // Once the quick version is playing, load the same view at twice the detail and swap it in.
@@ -496,16 +496,16 @@ function setPlace(p, quiet) {
     const f = await getJSON(q.forecast); if (ok()) { days = { d: f.properties }; showDays(); } };
   (p.us === false ? world() : us()).catch(() => ok() && !quiet && ($('days').textContent = tr('daysDown')));
 }
-/* The model can miss what is already falling. Read the radar at the chosen spot and let it lead for the next hour. */
+/* The model can miss what is already falling. Read the radar at the chosen spot and let it lead for the next 2 hours. */
 let raw = null, probeKey = '', probes = null;
 function checkSpot() {
   const t = V && mode === 'radar' && V.tracks[0], L = t && t.last; if (!raw || !L || !L.tex) return; const k = [L.id, placeId, raw.time[0]].join(); if (k === probeKey) return;
   const p = map.project([loc.lat, loc.lon], t.z), x = (p.x / 256 - t.x) / t.cols, y = (p.y / 256 - t.y) / t.rows; if (x < .01 || y < .01 || x > .99 || y > .99) return; probeKey = k;
-  const fs = t.frames.filter(f => f.tex && (f === L || f.blend && f.t < L.t + 80 * MIN)); probes = { k, L: L.t, ts: fs.map(f => f.t) }; worker.postMessage({ probe: k, x, y, last: L.id, ids: fs.map(f => f.id) });
+  const fs = t.frames.filter(f => f.tex && (f === L || f.blend && f.t < L.t + 130 * MIN)); probes = { k, L: L.t, ts: fs.map(f => f.t) }; worker.postMessage({ probe: k, x, y, last: L.id, ids: fs.map(f => f.id) });
 }
 function measured(m) {
   if (!probes || m.probe !== probes.k || m.probe !== probeKey || !raw || !m.seen) return; const ts = probes.ts, rate = t => { let i = 0; while (i < ts.length - 2 && ts[i + 1] <= t) i++; const j = Math.min(i + 1, ts.length - 1), q = ts[j] > ts[i] ? cl((t - ts[i]) / (ts[j] - ts[i]), 0, 1) : 0, z = (m.v[i] || 0) * (1 - q) + (m.v[j] || 0) * q; return z < 17 ? 0 : (10 ** (Math.min(z, 53) / 10) / 200) ** .625 / 25.4 / 4; };
-  near = { time: raw.time, precipitation: raw.precipitation.map((v, i) => { const mid = raw.time[i] * 1000 - 7.5 * MIN, lead = (mid - probes.L) / MIN; return lead < -20 || lead > 75 ? v : rate(mid) * (1 - Math.max(0, lead) / 75) + (v || 0) * Math.max(0, lead) / 75; }) };
+  near = { time: raw.time, precipitation: raw.precipitation.map((v, i) => { const mid = raw.time[i] * 1000 - 7.5 * MIN, lead = (mid - probes.L) / MIN; const k = cl((lead - 30) / 90, 0, 1); return lead < -20 || k === 1 ? v : rate(mid) * (1 - k) + (v || 0) * k; }) };
   lastClock = ''; bars(); headline(); const o = outlook(near), e = info.get(pkey(active)); if (o && e) { e.kind = o.kind; e.mins = o.mins; drawPlaces(); }
 }
 let alertSig = '';
