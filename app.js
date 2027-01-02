@@ -432,7 +432,7 @@ function card(p, label) {
 function drawPlaces() {
   const k = $('cards'); k.textContent = '';
   if (live) k.append(card(live, 'My location'));
-  else { const c = el('div', 'card'), b = el('button', 'pick ask'), n = el('span', 'nm'); n.innerHTML = PIN; n.append('My location'); b.append(n, el('small', '', { asking: 'Finding you', denied: 'Turned off', error: 'Could not find you. Try again', none: 'Not available here' }[geo] || 'Tap to use')); b.onclick = () => locate(true); c.append(b); k.append(c); }
+  else { const c = el('div', 'card'), b = el('button', 'pick ask'), n = el('span', 'nm'); n.innerHTML = PIN; n.append('My location'); b.append(n, el('small', '', { asking: 'Allow location to use', denied: 'Turned off', error: 'Could not find you. Try again', none: 'Not available here' }[geo] || 'Tap to use')); b.onclick = () => locate(true); c.append(b); k.append(c); }
   saved.forEach(p => k.append(card(p, p.name.split(',')[0])));
   $('edit').hidden = !saved.length; $('edit').textContent = editing ? 'Done' : 'Edit';
   const on = active && saved.some(p => same(p, { ...active, live: false })), s = $('save'); s.setAttribute('aria-pressed', !!on); s.lastChild.textContent = on ? 'Saved' : 'Save'; s.hidden = !active;
@@ -448,12 +448,13 @@ async function loadPlaces() {
   const ps = [live, ...saved].filter(Boolean); if (!ps.length) return;
   try { [await getJSON(OM + `latitude=${ps.map(p => p.lat.toFixed(2))}&longitude=${ps.map(p => p.lon.toFixed(2))}&current=temperature_2m&minutely_15=precipitation&forecast_minutely_15=26`)].flat().forEach((d, i) => { const o = outlook(d.minutely_15); if (o) info.set(pkey(ps[i]), { kind: o.kind, mins: o.mins, temp: d.current.temperature_2m }); }); drawPlaces(); } catch (e) { }
 }
+const permission = async () => { try { return (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { return 'prompt'; } };
 // Location is rounded to about a kilometer before it is used or sent anywhere.
 function locate(user) {
   if (!navigator.geolocation) { geo = 'none'; drawPlaces(); return Promise.resolve(); } geo = 'asking'; drawPlaces();
   return new Promise(res => navigator.geolocation.getCurrentPosition(p => {
     geo = 'granted'; live = { live: true, lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }; if (user || !touched) { const t = touched; go(live); touched = user || t; } else drawPlaces(); loadPlaces(); res();
-  }, e => { geo = e.code === 1 ? 'denied' : 'error'; drawPlaces(); if (user) say(geo === 'denied' ? 'Location is blocked. Allow it from the icon next to the web address, or search for your city.' : 'Your location could not be found. Search for your city instead.'); res(); }, { maximumAge: 10 * MIN, timeout: 12000 }));
+  }, async e => { geo = e.code === 1 ? 'denied' : e.code === 3 && await permission() === 'prompt' ? 'idle' : 'error'; drawPlaces(); if (user && geo !== 'idle') say(geo === 'denied' ? 'Location is blocked. Allow it from the icon next to the web address, or search for your city.' : 'Your location could not be found. Search for your city instead.'); res(); }, { maximumAge: 10 * MIN, timeout: 60000 }));
 }
 
 /* ---------- Search ---------- */
@@ -481,10 +482,12 @@ addEventListener('resize', () => { sizeWind(); map.invalidateSize(); ticks(); })
 // Start at the visitor's location when they have already allowed it, otherwise in Los Angeles while the browser asks.
 async function start() {
   setTheme($('themeS').value); setTimeout(() => { if (!baseOK) $('offline').hidden = false; }, 7000); drawPlaces();
-  let perm = 'prompt'; try { perm = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { }
+  const perm = await permission();
   if (perm === 'granted') await Promise.race([locate(false), new Promise(r => setTimeout(r, 1500))]);
   if (!active) setPlace(saved.find(p => same(p, LA)) || { ...LA }); refresh(false); loadPlaces(); warnings();
   if (perm === 'prompt') locate(false); else if (perm === 'denied') { geo = 'denied'; drawPlaces(); }
+  // The browser's question can be answered late, or changed later from the address bar.
+  try { const w = await navigator.permissions.query({ name: 'geolocation' }); w.onchange = () => { if (w.state === 'granted' && !live && geo !== 'asking') locate(false); else if (w.state === 'denied') { geo = 'denied'; live = null; drawPlaces(); } }; } catch (e) { }
 }
 $('loadR').onclick = () => { failed = false; runAsk = null; views.delete(viewKey()); refresh(false); };
 $('retry').onclick = () => { $('offline').hidden = true; start(); };
