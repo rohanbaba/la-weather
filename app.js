@@ -372,7 +372,7 @@ const NX = 13, NY = 9;
 function gridFor(t) {
   return t.ask ||= (async () => {
     const pts = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) pts.push(map.unproject([t.x * 256 + t.box[0] + (t.box[2] - t.box[0]) * i / (NX - 1), t.y * 256 + t.box[1] + (t.box[3] - t.box[1]) * j / (NY - 1)], t.z).wrap());
-    const d = await getJSON(`https://api.open-meteo.com/v1/forecast?timeformat=unixtime&latitude=${pts.map(p => p.lat.toFixed(2))}&longitude=${pts.map(p => p.lng.toFixed(2))}&hourly=precipitation&past_hours=2&forecast_hours=19&models=${BLEND}`), at = d[0].hourly.time; d.forEach((x, i) => { const b = blend(x.hourly, fitFor(pts[i].lat, pts[i].lng) === 'india' ? 'india' : 'world'); x.mm = b.map(c => c ? c.mm : 0); });
+    const d = await getJSON(`https://api.open-meteo.com/v1/forecast?timeformat=unixtime&latitude=${pts.map(p => p.lat.toFixed(2))}&longitude=${pts.map(p => p.lng.toFixed(2))}&hourly=precipitation&past_hours=2&forecast_hours=19&models=${BLEND}`), at = d[0].hourly.time; d.forEach((x, i) => { const b = blend(x.hourly, fitFor(pts[i].lat, pts[i].lng) === 'india' ? 'india' : 'world'); x.mm = b.map(c => c ? c.soft : 0); });
     // Hourly totals belong to the middle of their hour, so read between the two nearest middles.
     return t => { const x = (t / 1000 - at[0]) / 3600 + .5, k = cl(Math.floor(x), 0, at.length - 2), q = cl(x - k, 0, 1); return x < -1 || x > at.length ? null : Float32Array.from(d, p => { const mm = (p.mm[k] || 0) * (1 - q) + (p.mm[k + 1] || 0) * q; return mm < .05 ? 0 : Math.max(0, 10 * Math.log10(200 * mm ** 1.6)); }); };
   })();
@@ -465,13 +465,14 @@ let grid = null, city = null, shown = [], cityKey = '', pt = null, near = null, 
 const BLEND = ['ecmwf_aifs025_single', 'ecmwf_ifs025', 'icon_global', 'ukmo_global_deterministic_10km', 'jma_gsm', 'ncep_aigfs025'], BLEND_US = [...BLEND, 'ncep_hrrr_conus', 'ncep_nbm_conus'], WARMTH = ['ecmwf_ifs', 'ecmwf_aifs025_single', 'icon_global', 'ncep_gfs013', 'ukmo_global_deterministic_10km'];
 const FIT = { india: { w: [-.183, .83, .11, .119, .202, -.002, .283], cut: .25 }, us: { w: [1.923, .996, .438, .182, .365, .199, -.274, .651, .189], cut: .2 }, world: { w: [1.593, .83, .403, .243, .512, .316, -.169], cut: .25 } };
 const fitFor = (la, lo) => la > 24 && la < 50 && lo > -125.5 && lo < -66 ? 'us' : la > 6 && la < 37 && lo > 68 && lo < 98 ? 'india' : 'world';
-// h holds one array per model, in millimeters times 1 / unit. Returns the chance and the likely amount (mm) for each hour.
+// h holds one array per model; unit turns its values into millimeters. Returns, for each hour, the chance, the likely
+// amount (zero when rain is unlikely) and a version that fades in gently for the map.
 function blend(h, where, unit = 1) {
   const names = where === 'us' ? BLEND_US : BLEND, { w, cut } = FIT[where], rows = names.map(n => h['precipitation_' + n] || []);
   return h.time.map((t, i) => {
     const v = rows.map(a => a[i] == null ? null : a[i] * unit), have = v.filter(x => x != null); if (have.length < 3) return null;
     const logs = have.reduce((s, x) => s + Math.log(.1 + x), 0) / have.length, z = v.reduce((s, x, k) => s + w[k + 1] * (x == null ? logs : Math.log(.1 + x)), w[0]), p = 1 / (1 + Math.exp(-z));
-    const q = cl((p / cut - .7) / .3, 0, 1), mm = have.reduce((s, x) => s + x, 0) / have.length * q; return { p, mm: p >= cut ? Math.max(mm, .12) : mm };
+    const q = cl((p / cut - .7) / .3, 0, 1), mm = have.reduce((s, x) => s + x, 0) / have.length * q; return { p, mm: p >= cut ? Math.max(mm, .12) : 0, soft: mm };
   });
 }
 // Rewrite a 15 minute series (inches) with the blend. In the US the HRRR model keeps its timing within the hour.
@@ -616,8 +617,10 @@ function indiaTips(row) {
   if (hot.length > 1) row(SUN, tr('hot', { a: fHr(hot[0].t), b: fHr(hot[hot.length - 1].t), t: fT(Math.max(...hot.map(x => x.f))) })); const s = at.find(x => x.w >= 95 && x.t < now + 12 * HR); if (s) row(BOLT, tr('thunder', { a: fHr(s.t) }));
 }
 /* Two small lines under the headline: the best dry stretch of the day, and chai when rain is close. */
+// Rain in the next couple of hours as the headline sees it, so the two never disagree.
+const soonRain = s => near ? near.time.reduce((a, t, i) => t > s - 3600 && t <= s && t * 1000 > Date.now() ? a + (near.precipitation[i] || 0) : a, 0) : 0;
 function dryWindow() {
-  if (!pt) return null; const now = Date.now(), late = local(now).hour >= 19, today = local(now).day, hrs = pt.time.map((s, i) => ({ a: s * 1000 - HR, b: s * 1000, v: pt.precipitation[i] })).filter(h => h.v != null && h.b > now && h.b < now + 34 * HR).filter(h => { const l = local(h.a); return (l.day === today) === !late && l.hour >= 6 && l.hour < 22; });
+  if (!pt) return null; const now = Date.now(), late = local(now).hour >= 19, today = local(now).day, hrs = pt.time.map((s, i) => ({ a: s * 1000 - HR, b: s * 1000, v: pt.precipitation[i] == null ? null : Math.max(pt.precipitation[i], s * 1000 < now + 2.5 * HR ? soonRain(s) : 0) })).filter(h => h.v != null && h.b > now && h.b < now + 34 * HR).filter(h => { const l = local(h.a); return (l.day === today) === !late && l.hour >= 6 && l.hour < 22; });
   if (hrs.length < 2) return null; const runs = []; hrs.forEach(h => { const l = runs[runs.length - 1]; if (h.v < .004) { if (l && l.b === h.a) l.b = h.b; else runs.push({ a: h.a, b: h.b }); } }); const best = runs.sort((x, y) => (y.b - y.a) - (x.b - x.a))[0], day = late ? 'T' : '';
   return !hrs.some(h => h.v >= .004) ? tr('dryAll' + day) : !best || best.b - best.a < HR * 1.5 && hrs.length > 4 ? tr('dryNone' + day) : best.a <= now ? tr('dryUntil', { b: fHr(best.b) }) : tr('dryBest' + day, { a: fHr(best.a), b: fHr(best.b) });
 }
