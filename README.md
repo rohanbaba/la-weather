@@ -87,5 +87,5 @@ There are no accounts, cookies or analytics in this app. Saved places stay in yo
 | `app.js` | Map, data loading, motion tracking and controls |
 | `logo.svg` | App logo |
 | `icon.png` | Home screen icon for phones |
-| `build.py` | Bundles everything into one HTML file |
+| `build.py` | Run after edits: refreshes file versions and bundles everything into one HTML file |
 | `vendor/leaflet` | [Leaflet](https://leafletjs.com/) 1.9.4, under its own BSD 2-Clause license |
